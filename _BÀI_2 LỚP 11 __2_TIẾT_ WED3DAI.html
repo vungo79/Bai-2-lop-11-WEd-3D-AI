@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="canopy">
+  <title>AI bền vững, công bằng và có ích cho xã hội — Giáo dục AI Lớp 11 (Bài 2)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #27633c;
+      --positive-container: #d8efe0;
+      --warning: #8f5822;
+      --warning-container: #f5dfb8;
+      --error-container: #f8dada;
+      --error-ink: #7d1b1a;
+
+      /* Focus */
+      --focus: #366948;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts */
+      --font-headline: 'Literata', serif;
+      --font-body: 'Nunito Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.15rem, 1.4rem + 3.1vw, 3.65rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.10);
+      --border-soft: 1px solid rgb(203 197 184 / 0.72);
+      --border-leaf: 1px solid rgb(31 77 48 / 0.2);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.22);
+
+      /* 3D canvas surfaces */
+      --canvas-bg-top: #f4efe4;
+      --canvas-bg-bottom: #e3dac8;
+      --hud-bg: rgb(250 246 239 / 0.9);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--secondary);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.18;
+    }
+
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .tabular-num {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Masthead & Navigation */
+    .masthead {
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      border-bottom: var(--border-soft);
+      padding-bottom: var(--space-lg);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.28rem 0.7rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+
+    .tag-pill.is-ochre {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 600;
+    }
+
+    .tag-pill.is-leaf {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .lede {
+      font-size: clamp(1.04rem, 1rem + 0.35vw, 1.2rem);
+      color: var(--on-surface-variant);
+      max-width: 66ch;
+      line-height: 1.62;
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 0;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .nav-link-btn:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+
+    .nav-link-btn.is-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .nav-link-btn.is-primary:hover {
+      background: var(--on-primary-container);
+    }
+
+    /* Canopy Almanac Rhythm Strip */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .season-strip-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      min-height: 44px;
+      padding: 0 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .season-cell:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 600;
+    }
+
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .season-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--outline-variant);
+      margin: 0 2px;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .card.is-interactive:hover {
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .card.is-leaf-highlight h3,
+    .card.is-leaf-highlight h4,
+    .card.is-leaf-highlight .kicker,
+    .card.is-leaf-highlight .mono-label {
+      color: var(--on-primary-container);
+    }
+
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* 3D Stage Explorer Grid */
+    .stage-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .viewport-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      min-height: 440px;
+      height: 440px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--canvas-bg-top) 0%, var(--canvas-bg-bottom) 100%);
+      border: var(--border-soft);
+      touch-action: none;
+    }
+
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #three-canvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hud-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--rounded-full);
+      background: var(--hud-bg);
+      border: var(--border-soft);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+    }
+
+    .canvas-hud-bottom {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+
+    .hud-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      pointer-events: auto;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--hud-bg);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-sm:hover {
+      background: var(--surface-container);
+    }
+
+    .btn-sm.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Stage Inspector Card */
+    .inspector-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .inspector-header {
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: var(--border-soft);
+      padding-bottom: var(--space-md);
+    }
+
+    .inspector-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-4-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .step-4-item {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: 0.75rem 0.95rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    .step-4-title {
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .chot-box {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: 0.9rem 1rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    .safety-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: 0.8rem 1rem;
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    .inspector-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    /* Collapsible Overview Table (5512) */
+    details.almanac-details {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    details.almanac-details summary {
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.08rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    details.almanac-details summary::-webkit-details-marker { display: none; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+
+    table.canopy-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    table.canopy-table th {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      padding: 0.7rem 0.75rem;
+      border-bottom: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+    }
+
+    table.canopy-table td {
+      padding: 0.75rem;
+      border-bottom: var(--border-soft);
+      vertical-align: top;
+    }
+
+    table.canopy-table tr.is-row-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Core Knowledge Grids */
+    .asymmetric-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .asymmetric-2col-rev {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 440px) {
+      .metric-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-tile {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: 4px;
+    }
+
+    .metric-val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.05rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--primary);
+    }
+
+    .metric-val.is-ochre { color: var(--tertiary); }
+    .metric-val.is-clay { color: var(--error); }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      height: 290px;
+    }
+
+    /* Interactive Segmented Toggle */
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: var(--rounded);
+      gap: 4px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: calc(var(--rounded) - 2px);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .seg-btn.is-active {
+      background: var(--background);
+      color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Mini Guessing Game ("Đoán số" IEA) */
+    .guess-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .guess-item {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .guess-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .guess-opt {
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--surface-container-low);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .guess-opt:hover { background: var(--surface-container); }
+    .guess-opt.is-correct { background: var(--positive-container); color: var(--positive); border-color: var(--positive); }
+    .guess-opt.is-wrong { background: var(--error-container); color: var(--error-ink); border-color: var(--error); }
+
+    .feedback-inline {
+      font-size: 0.9rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+
+    /* Legal & Fairness Callout */
+    .law-callout {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Quiz Section */
+    .quiz-shell {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-toolbar {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .q-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .q-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .q-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.08rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+
+    .q-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .q-options.is-tf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .q-opt-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.75rem 1rem;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--background);
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      line-height: 1.45;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .q-opt-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .q-opt-btn.is-selected {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px var(--tertiary);
+    }
+
+    .q-opt-btn.is-correct-ans {
+      background: var(--positive-container);
+      color: var(--positive);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px var(--positive);
+    }
+
+    .q-opt-btn.is-wrong-ans {
+      background: var(--error-container);
+      color: var(--error-ink);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+
+    .q-opt-key {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.85rem;
+      min-width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 6px;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .q-opt-btn.is-selected .q-opt-key {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .q-opt-btn.is-correct-ans .q-opt-key {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .q-opt-btn.is-wrong-ans .q-opt-key {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .q-explain {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: 0.85rem 1rem;
+      font-size: 0.93rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: 4px;
+    }
+
+    .q-explain.is-ok {
+      background: var(--positive-container);
+      color: var(--on-primary-container);
+    }
+
+    .q-explain.is-err {
+      background: var(--error-container);
+      color: var(--error-ink);
+    }
+
+    .quiz-summary-banner {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .inline-status {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: var(--space-xl);
+      padding: var(--space-xl) 0 var(--space-2xl);
+      border-top: var(--border-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .sources-note {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+    }
+
+    .teacher-credit-subtle {
+      font-size: 0.78rem;
+      color: var(--secondary);
+      opacity: 0.56;
+      letter-spacing: 0.02em;
+      text-align: center;
+      padding-top: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .stage-workspace,
+      .asymmetric-2col,
+      .asymmetric-2col-rev {
+        grid-template-columns: 1fr;
+      }
+      .canvas-shell {
+        min-height: 360px;
+        height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .canvas-shell {
+        min-height: 300px;
+        height: 300px;
+      }
+      .q-options.is-tf {
+        grid-template-columns: 1fr;
+      }
+      .season-divider {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="badge-row">
+          <span class="tag-pill is-ochre">Giáo dục AI Lớp 11 · Bài 2</span>
+          <span class="tag-pill is-leaf">02 tiết · 90 phút</span>
+          <span class="tag-pill">YCCĐ 11.A2.1 &amp; 11.A2.2</span>
+        </div>
+        <span class="mono-label">Mạch A2 · AI vì sự tiến bộ của con người</span>
+      </div>
+
+      <div>
+        <h1>AI bền vững, công bằng và có ích cho xã hội</h1>
+      </div>
+
+      <p class="lede">
+        Sa bàn 3D tương tác tiến trình dạy học chuẩn Công văn 5512 (từ tình huống xếp hạng ban đầu, hồ sơ ứng dụng nông nghiệp An Giang, bài toán điện năng trung tâm dữ liệu IEA 2026, dữ liệu giả lập xã Tân Hòa đến Hội đồng xét nhân rộng) cùng bộ 20 câu hỏi trắc nghiệm tự chấm trên điện thoại.
+      </p>
+
+      <nav class="quick-nav" aria-label="Điều hướng nhanh các phần bài học">
+        <a class="nav-link-btn is-primary" href="#phan-3d">
+          <i data-lucide="box" aria-hidden="true"></i>
+          <span>Sa bàn 3D Tiến trình 5512</span>
+        </a>
+        <a class="nav-link-btn" href="#phan-kien-thuc">
+          <i data-lucide="sprout" aria-hidden="true"></i>
+          <span>Kiến thức cốt lõi</span>
+        </a>
+        <a class="nav-link-btn" href="#phan-du-lieu">
+          <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+          <span>Số liệu IEA &amp; Tân Hòa</span>
+        </a>
+        <a class="nav-link-btn" href="#phan-trac-nghiem">
+          <i data-lucide="check-square" aria-hidden="true"></i>
+          <span>20 Câu trắc nghiệm</span>
+        </a>
+      </nav>
+
+      <!-- Canopy Almanac Cycle Strip -->
+      <div class="season-strip" role="region" aria-label="Nhịp độ 2 tiết học 90 phút">
+        <div class="season-strip-meta">
+          <span class="kicker" style="margin:0;">Nhịp tiến trình 2 tiết (90 phút)</span>
+          <span class="mono-label">Chạm từng chặng để di chuyển camera 3D &amp; mở giáo án 5512</span>
+        </div>
+        <div class="season-cells" id="almanac-strip">
+          <button type="button" class="season-cell is-peak" data-stage="0" onclick="selectStage(0)">HĐ1 · 6'</button>
+          <button type="button" class="season-cell is-prep" data-stage="1" onclick="selectStage(1)">HĐ2.1 · 15'</button>
+          <button type="button" class="season-cell is-prep" data-stage="2" onclick="selectStage(2)">HĐ2.2 · 24'</button>
+          <span class="season-divider" aria-hidden="true"></span>
+          <button type="button" class="season-cell" data-stage="3" onclick="selectStage(3)">HĐ2.3 · 17'</button>
+          <button type="button" class="season-cell" data-stage="4" onclick="selectStage(4)">HĐ3 · 15'</button>
+          <button type="button" class="season-cell" data-stage="5" onclick="selectStage(5)">HĐ4 · 13'</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: 3D INTERACTIVE PROGRESSION -->
+    <section id="phan-3d" class="section-block" aria-labelledby="heading-3d">
+      <div class="section-head">
+        <p class="kicker">Phần 1 · Tiến trình dạy học 3D chuẩn Công văn 5512</p>
+        <h2 id="heading-3d">Sáu trạm học tập qua hai tiết: từ “có ích” đến bền vững và công bằng</h2>
+        <p class="lede" style="font-size: var(--body-size);">
+          Kéo trên sa bàn 3D để quan sát toàn cảnh, chạm trực tiếp vào từng mô hình trạm hoặc dùng thanh chọn chặng bên dưới để xem đầy đủ 4 bước lên lớp (B1–B4), sản phẩm dự kiến và điểm kiểm soát AI.
+        </p>
+      </div>
+
+      <div class="stage-workspace">
+        <!-- 3D Viewport -->
+        <div class="viewport-card">
+          <div class="canvas-shell" id="canvas-shell">
+            <canvas id="three-canvas" aria-label="Mô hình 3D tương tác tiến trình 6 chặng Bài 2"></canvas>
+
+            <div class="canvas-hud-top">
+              <span class="hud-pill" id="hud-stage-pill">Trạm 1/6 · HĐ 1 Mở đầu (6 phút)</span>
+              <span class="hud-pill">Kéo để xoay · Chạm trạm để chọn</span>
+            </div>
+
+            <div class="canvas-hud-bottom">
+              <div class="hud-btn-group">
+                <button type="button" class="btn-sm" id="btn-overview" onclick="setCameraOverview()">
+                  <i data-lucide="compass" aria-hidden="true"></i>
+                  <span>Toàn cảnh 90'</span>
+                </button>
+                <button type="button" class="btn-sm" id="btn-autorotate" onclick="toggleAutoRotate()">
+                  <i data-lucide="rotate-cw" aria-hidden="true"></i>
+                  <span id="autorotate-label">Tự xoay: Bật</span>
+                </button>
+              </div>
+              <div class="hud-btn-group">
+                <button type="button" class="btn-sm" onclick="filterPeriod(1)">Tiết 1 (45')</button>
+                <button type="button" class="btn-sm" onclick="filterPeriod(2)">Tiết 2 (45')</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Station Quick Selector -->
+          <div class="seg-group" id="stage-pills-bar" role="tablist" aria-label="Chọn hoạt động dạy học">
+            <button type="button" class="seg-btn is-active" data-stage="0" onclick="selectStage(0)">1. Mở đầu</button>
+            <button type="button" class="seg-btn" data-stage="1" onclick="selectStage(1)">2.1. Hồ sơ An Giang</button>
+            <button type="button" class="seg-btn" data-stage="2" onclick="selectStage(2)">2.2. Điện IEA</button>
+            <button type="button" class="seg-btn" data-stage="3" onclick="selectStage(3)">2.3. Công bằng Tân Hòa</button>
+            <button type="button" class="seg-btn" data-stage="4" onclick="selectStage(4)">3. Hội đồng 3 năm</button>
+            <button type="button" class="seg-btn" data-stage="5" onclick="selectStage(5)">4. Hồ sơ cá nhân</button>
+          </div>
+        </div>
+
+        <!-- 5512 Activity Inspector -->
+        <article class="inspector-card" id="stage-inspector" aria-live="polite">
+          <div class="inspector-header">
+            <div class="inspector-meta-row">
+              <span class="tag-pill is-ochre" id="ins-period">Tiết 1 · 6 phút</span>
+              <span class="mono-label" id="ins-yccd">Định hướng 11.A2.1</span>
+            </div>
+            <h3 id="ins-title">Hoạt động 1. Mở đầu: Bảng xếp hạng “có ích”</h3>
+            <p id="ins-goal" style="color: var(--on-surface-variant); font-size: 0.95rem;"></p>
+          </div>
+
+          <div>
+            <p class="kicker" style="margin-bottom: 4px;">Nội dung &amp; Học liệu trọng tâm</p>
+            <p id="ins-content" style="font-size: 0.95rem;"></p>
+          </div>
+
+          <div class="step-4-list" id="ins-steps">
+            <!-- Populated by JS -->
+          </div>
+
+          <div>
+            <p class="kicker" style="margin-bottom: 4px;">Sản phẩm &amp; Minh chứng</p>
+            <p id="ins-product" style="font-size: 0.94rem;"></p>
+          </div>
+
+          <div class="safety-box" id="ins-safety"></div>
+
+          <div class="chot-box">
+            <span class="mono-label" style="font-weight: 700;">CHỐT KIẾN THỨC HOẠT ĐỘNG</span>
+            <p id="ins-takeaway" style="font-weight: 600;"></p>
+          </div>
+
+          <div class="inspector-nav">
+            <button type="button" class="btn-secondary" id="btn-prev-stage" onclick="stepStage(-1)">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Chặng trước</span>
+            </button>
+            <span class="mono-label" id="ins-counter">1 / 6</span>
+            <button type="button" class="btn-primary" id="btn-next-stage" onclick="stepStage(1)">
+              <span>Chặng tiếp theo</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Full 5512 Overview Table -->
+      <details class="almanac-details">
+        <summary>
+          <span>Bảng khái quát tiến trình dạy học 4 hoạt động (2 tiết = 90 phút)</span>
+          <span class="mono-label">Mở / Đóng bảng</span>
+        </summary>
+        <div class="table-wrap">
+          <table class="canopy-table">
+            <thead>
+              <tr>
+                <th>Hoạt động (Tiết)</th>
+                <th>YCCĐ</th>
+                <th>Nội dung trọng tâm</th>
+                <th>Sản phẩm dự kiến</th>
+                <th>Thời lượng</th>
+              </tr>
+            </thead>
+            <tbody id="overview-tbody">
+              <!-- Synced with active stage -->
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECTION 2: CORE KNOWLEDGE (YCCD 11.A2.1 & 11.A2.2) -->
+    <section id="phan-kien-thuc" class="section-block" aria-labelledby="heading-core">
+      <div class="section-head">
+        <p class="kicker">Phần 2 · Tóm tắt kiến thức cốt lõi (YCCĐ 11.A2.1 &amp; 11.A2.2)</p>
+        <h2 id="heading-core">Ba trụ cột trả lời câu hỏi: AI có thực sự có ích cho xã hội?</h2>
+      </div>
+
+      <!-- Pillar 1: 11.A2.1 -->
+      <div class="asymmetric-2col">
+        <article class="card is-leaf-highlight">
+          <div class="badge-row" style="margin-bottom: var(--space-sm);">
+            <span class="tag-pill" style="background: var(--on-primary); color: var(--on-primary-container);">YCCĐ 11.A2.1</span>
+            <span class="mono-label">Hồ sơ A · Nông nghiệp An Giang</span>
+          </div>
+          <h3>Ứng dụng AI có ích &amp; Lợi ích xã hội lâu dài</h3>
+          <p style="margin-top: var(--space-sm);">
+            <strong>Hồ sơ có thật:</strong> Phần mềm nhận diện sâu hại lúa qua ảnh, triển khai thí điểm tại An Giang (Nguồn: Báo An Giang, Ngô Chuẩn, bài về hội nghị ngày 11/01/2022, đăng lại trên doanhnghiephoinhap.vn).
+          </p>
+          <p style="margin-top: var(--space-sm);">
+            <strong>Kiểm soát của con người:</strong> Phần mềm chỉ gợi ý tên loài sâu và cách phòng trừ; quyết định có phun thuốc hay không hoàn toàn thuộc về người trồng lúa, khi nghi ngờ cần hỏi cán bộ bảo vệ thực vật.
+          </p>
+          <div style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--border-leaf);">
+            <p class="kicker" style="margin-bottom: 6px;">4 điều kiện để lợi ích kéo dài (khác tiện lợi một lần)</p>
+            <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: 4px;">
+              <li>Dữ liệu sâu bệnh được cập nhật liên tục theo mùa vụ.</li>
+              <li>Có người vận hành, hiệu chỉnh và bảo trì hệ thống.</li>
+              <li>Có nguồn kinh phí rõ ràng để chi trả duy trì.</li>
+              <li>Người dùng (nông dân) tiếp tục tiếp cận và sử dụng được.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card is-interactive" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <p class="kicker">So sánh nhanh · Hoạt động 1 &amp; 2.1</p>
+            <h3>Tiện lợi trước mắt hay lợi ích lâu dài?</h3>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="Chọn góc nhìn so sánh">
+            <button type="button" class="seg-btn is-active" id="cmp-btn-short" onclick="toggleBenefitCompare('short')">Tiện lợi trước mắt</button>
+            <button type="button" class="seg-btn" id="cmp-btn-long" onclick="toggleBenefitCompare('long')">Lợi ích xã hội lâu dài</button>
+          </div>
+          <div id="cmp-panel" style="background: var(--background); border-radius: var(--rounded); padding: var(--space-md); display: grid; gap: var(--space-xs);">
+            <!-- Populated by JS -->
+          </div>
+          <div class="safety-box" style="margin-top: auto;">
+            <strong>Lưu ý khi nêu ví dụ (11.A2.1):</strong> Phải chỉ rõ ứng dụng làm gì, ở lĩnh vực nào (y tế, nông nghiệp, giao thông, giáo dục…), tốt cho ai, và ghi nguồn hoặc dòng <em>“ví dụ tự nghĩ, chưa kiểm tra”</em>.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DATA LAB (IEA 2026 & TAN HOA FAIRNESS) -->
+    <section id="phan-du-lieu" class="section-block" aria-labelledby="heading-data">
+      <div class="section-head">
+        <p class="kicker">Phần 3 · Trực quan hóa dữ liệu bài học (YCCĐ 11.A2.2)</p>
+        <h2 id="heading-data">Phía sau màn hình: Điện năng IEA 2026 &amp; Khoảng cách số tại xã Tân Hòa</h2>
+      </div>
+
+      <!-- Sustainability Block: IEA 2026 -->
+      <div class="asymmetric-2col-rev">
+        <article class="card is-interactive" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <p class="kicker">Trò chơi “Đoán số” · Hoạt động 2.2</p>
+            <h3>Kiểm tra trực giác năng lượng AI (IEA, 2026)</h3>
+            <p style="font-size: 0.92rem; color: var(--on-surface-variant); margin-top: 4px;">
+              Lưu ý: Số liệu IEA (2026) là <strong>ước tính và dự báo bằng mô hình</strong> (không phải số đo trực tiếp). 1 TWh = 1 tỉ kWh (“số điện”).
+            </p>
+          </div>
+
+          <div class="guess-list" id="iea-guess-list">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+
+        <article class="card is-interactive card-wrapper" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <p class="kicker">Tính bền vững · Biểu đồ IEA (2026)</p>
+            <h3>Vì sao từng lượt tiết kiệm hơn mà tổng điện vẫn tăng?</h3>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-tile">
+              <span class="mono-label">NĂM 2025</span>
+              <span class="metric-val">485 TWh</span>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Mọi trung tâm dữ liệu</span>
+            </div>
+            <div class="metric-tile">
+              <span class="mono-label">DỰ BÁO 2030</span>
+              <span class="metric-val is-ochre">950 TWh</span>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">~3% điện thế giới (≈2×)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="mono-label">RIÊNG AI (2025–30)</span>
+              <span class="metric-val is-clay">Gấp 3×</span>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Tăng nhanh nhất</span>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <canvas id="iea-chart" aria-label="Biểu đồ dự báo tiêu thụ điện trung tâm dữ liệu IEA 2026"></canvas>
+          </div>
+
+          <div class="law-callout">
+            <span class="mono-label" style="color: var(--primary); font-weight: 700;">NGUYÊN TẮC BỀN VỮNG &amp; LUẬT TTNT 134/2025/QH15 (ĐIỀU 4 KHOẢN 4)</span>
+            <p style="font-size: 0.93rem;">
+              Một câu hỏi văn bản đơn giản thường tốn ít điện hơn chiếc tivi chạy cùng lúc, nhưng tạo video, suy luận, tác nhân AI tốn gấp <strong>hàng trăm đến hàng nghìn lần</strong>. Muốn đánh giá “hiệu quả năng lượng”, phải hỏi <strong>ứng dụng chạy ở đâu</strong> (điện thoại, mạng hay máy chủ) và <strong>chạy bao nhiêu lượt</strong>; thiếu dữ kiện thì ghi <em>“chưa đủ căn cứ, cần hỏi…”</em>.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Fairness Block: Tan Hoa -->
+      <div class="asymmetric-2col">
+        <article class="card is-interactive card-wrapper" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--space-sm);">
+            <div>
+              <p class="kicker">Tính công bằng · Bảng 1 giả lập xã Tân Hòa</p>
+              <h3>Con số chung “33% đã dùng” đang che giấu điều gì?</h3>
+            </div>
+            <div class="seg-group" role="tablist" aria-label="Đơn vị hiển thị biểu đồ Tân Hòa">
+              <button type="button" class="seg-btn is-active" id="th-mode-pct" onclick="setTanHoaMode('pct')">Tỉ lệ (%)</button>
+              <button type="button" class="seg-btn" id="th-mode-count" onclick="setTanHoaMode('count')">Số hộ</button>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <canvas id="tanhoa-chart" aria-label="Biểu đồ phân tích khoảng cách tiếp cận theo độ tuổi chủ hộ tại xã Tân Hòa"></canvas>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 0;">
+            <table class="canopy-table">
+              <thead>
+                <tr>
+                  <th>Nhóm tuổi chủ hộ</th>
+                  <th>Tổng số hộ</th>
+                  <th>Có smartphone</th>
+                  <th>Đã dùng ≥ 1 lần</th>
+                  <th>Tỉ lệ đã dùng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Dưới 45 tuổi</strong></td>
+                  <td class="tabular-num">80</td>
+                  <td class="tabular-num">72 (90%)</td>
+                  <td class="tabular-num">48</td>
+                  <td class="tabular-num" style="color: var(--primary);">60,0%</td>
+                </tr>
+                <tr>
+                  <td><strong>Từ 45 tuổi trở lên</strong></td>
+                  <td class="tabular-num">120</td>
+                  <td class="tabular-num">54 (45%)</td>
+                  <td class="tabular-num">18</td>
+                  <td class="tabular-num" style="color: var(--error);">15,0%</td>
+                </tr>
+                <tr>
+                  <td><strong>Tổng cộng xã Tân Hòa</strong></td>
+                  <td class="tabular-num">200</td>
+                  <td class="tabular-num">126 (63%)</td>
+                  <td class="tabular-num">66</td>
+                  <td class="tabular-num" style="color: var(--tertiary);">33,0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mono-label">Ghi chú: Số liệu giả định do giáo viên lập để luyện tập, không phải số liệu thật; tên xã là hư cấu.</p>
+        </article>
+
+        <article class="card is-interactive" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <p class="kicker">Luật &amp; Quyết định Hội đồng · Hoạt động 2.3 &amp; 3</p>
+            <h3>5 chiều công bằng &amp; Hội đồng xét nhân rộng 3 năm</h3>
+          </div>
+
+          <div class="law-callout" style="padding: var(--space-md);">
+            <span class="mono-label" style="color: var(--primary); font-weight: 700;">ĐIỀU 5 KHOẢN 3 · LUẬT TRÍ TUỆ NHÂN TẠO (134/2025/QH15)</span>
+            <p style="font-size: 0.91rem;">
+              Nhà nước có chính sách bảo đảm quyền và tạo điều kiện tiếp cận, học tập, thụ hưởng lợi ích từ AI; khuyến khích phát triển và ứng dụng AI phục vụ an sinh xã hội, hỗ trợ <strong>người khuyết tật, người nghèo, người dân tộc thiểu số</strong> để <strong>thu hẹp khoảng cách số</strong>; bảo tồn bản sắc văn hóa dân tộc. <em>(Đây là chính sách khuyến khích của Nhà nước, không phải điều cấm hay chế tài xử phạt).</em>
+            </p>
+          </div>
+
+          <div style="display: grid; gap: var(--space-xs);">
+            <p class="kicker">Mô phỏng biểu quyết Hội đồng xã Tân Hòa (HĐ 3)</p>
+            <p style="font-size: 0.92rem; color: var(--on-surface-variant);">Chọn phương án biểu quyết bằng ngón tay để xem yêu cầu về căn cứ bền vững và công bằng:</p>
+            <div class="seg-group" role="tablist" aria-label="Biểu quyết hội đồng xã Tân Hòa">
+              <button type="button" class="seg-btn" id="council-btn-1" onclick="selectCouncil(1)">1 ngón · Nhân rộng ngay</button>
+              <button type="button" class="seg-btn is-active" id="council-btn-2" onclick="selectCouncil(2)">2 ngón · Có điều kiện</button>
+              <button type="button" class="seg-btn" id="council-btn-3" onclick="selectCouncil(3)">3 ngón · Chưa nhân rộng</button>
+            </div>
+          </div>
+
+          <div id="council-panel" style="background: var(--background); border-radius: var(--rounded); padding: var(--space-md); display: grid; gap: var(--space-xs);">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="chot-box" style="margin-top: auto;">
+            <span class="mono-label">3 CÂU HỎI CHỐT TOÀN BÀI</span>
+            <p style="font-weight: 600; font-size: 0.95rem;">
+              Muốn có ích lâu dài cho xã hội phải hỏi cùng lúc: (1) Có ích cho ai? (2) Có duy trì được không mà không gây hại? (3) Có ai bị bỏ lại không?
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 20-QUESTION INTERACTIVE QUIZ -->
+    <section id="phan-trac-nghiem" class="section-block" aria-labelledby="heading-quiz">
+      <div class="section-head">
+        <p class="kicker">Phần 4 · Kiểm tra &amp; Củng cố trực tiếp trên điện thoại</p>
+        <h2 id="heading-quiz">Bộ 20 câu hỏi trắc nghiệm tương tác bám sát KHBD Bài 2</h2>
+        <p class="lede" style="font-size: var(--body-size);">
+          Gồm <strong>15 câu trắc nghiệm 4 lựa chọn (A/B/C/D)</strong> và <strong>5 câu Đúng/Sai</strong>. Tiến trình làm bài tự động lưu lại để bạn có thể xem đáp án và giải thích chi tiết mọi lúc.
+        </p>
+      </div>
+
+      <div class="quiz-shell">
+        <!-- Toolbar -->
+        <div class="quiz-toolbar">
+          <div class="quiz-stats-grid">
+            <div class="metric-tile">
+              <span class="mono-label">TIẾN ĐỘ</span>
+              <span class="metric-val" id="stat-answered">0 / 20</span>
+            </div>
+            <div class="metric-tile">
+              <span class="mono-label">SỐ CÂU ĐÚNG</span>
+              <span class="metric-val is-ochre" id="stat-correct">-- / 20</span>
+            </div>
+            <div class="metric-tile">
+              <span class="mono-label">ĐIỂM THANG 10</span>
+              <span class="metric-val" id="stat-score">--</span>
+            </div>
+            <div class="metric-tile">
+              <span class="mono-label">CHẾ ĐỘ</span>
+              <span style="font-weight: 700; color: var(--primary); font-size: 0.98rem;" id="stat-mode-label">Học &amp; Chấm ngay</span>
+            </div>
+          </div>
+
+          <div class="quiz-controls-row">
+            <div class="control-group">
+              <span class="control-label">Chế độ làm bài</span>
+              <div class="seg-group" role="tablist" aria-label="Chế độ làm bài trắc nghiệm">
+                <button type="button" class="seg-btn is-active" id="mode-study" onclick="setQuizMode('study')">Chấm ngay từng câu</button>
+                <button type="button" class="seg-btn" id="mode-exam" onclick="setQuizMode('exam')">Thi thử (Nộp cuối bài)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Lọc câu hỏi</span>
+              <div class="seg-group" role="tablist" aria-label="Lọc danh sách câu hỏi">
+                <button type="button" class="seg-btn is-active" data-filter="all" onclick="setQuizFilter('all')">Tất cả (20)</button>
+                <button type="button" class="seg-btn" data-filter="mcq" onclick="setQuizFilter('mcq')">4 lựa chọn (15)</button>
+                <button type="button" class="seg-btn" data-filter="tf" onclick="setQuizFilter('tf')">Đúng/Sai (5)</button>
+                <button type="button" class="seg-btn" data-filter="wrong" onclick="setQuizFilter('wrong')">Câu sai</button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn-primary" id="btn-submit-quiz" onclick="submitQuiz()">
+                <i data-lucide="award" aria-hidden="true"></i>
+                <span>Chấm điểm &amp; Tổng kết</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btn-reset-quiz" onclick="resetQuiz(this)">
+                <i data-lucide="refresh-ccw" aria-hidden="true"></i>
+                <span>Làm lại</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="inline-status" id="quiz-inline-msg" aria-live="polite"></div>
+        </div>
+
+        <!-- Summary banner (shown after submit) -->
+        <div class="quiz-summary-banner" id="quiz-summary-banner" hidden>
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Questions container -->
+        <div class="quiz-list" id="quiz-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="sources-note">
+        <strong>Tài liệu tham chiếu:</strong> Kế hoạch bài dạy Giáo dục AI Lớp 11 — Bài 2 “AI bền vững, công bằng và có ích cho xã hội” (02 tiết) và Phụ lục PL11.2.1–PL11.2.9; Khung nội dung giảng dạy AI ban hành kèm Quyết định số 2422/QĐ-BGDĐT; Luật Trí tuệ nhân tạo số 134/2025/QH15 (Điều 4 khoản 4, Điều 5 khoản 3); Thẻ số liệu ước tính–dự báo Cơ quan Năng lượng Quốc tế IEA (2026); Báo An Giang (Ngô Chuẩn, 11/01/2022, đăng lại trên doanhnghiephoinhap.vn). Số liệu xã Tân Hòa là dữ liệu giả lập phục vụ dạy học.
+      </div>
+      <div class="teacher-credit-subtle">
+        Trường THPT Mộ Đức - Giáo viên: Nguyễn Thị Hồng Hoa
+      </div>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. DATA DEFINITIONS (Backtick template literals throughout)
+    // =========================================================================
+    const LESSON_STAGES = [
+      {
+        id: 0,
+        shortLabel: `HĐ 1 · Mở đầu`,
+        period: `Tiết 1 · 6 phút`,
+        yccd: `Định hướng YCCĐ 11.A2.1`,
+        title: `Hoạt động 1. Mở đầu: Bảng xếp hạng “có ích”`,
+        goal: `Tự đặt tiêu chí để so sánh mức có ích cho xã hội về lâu dài của ba ứng dụng AI minh hoạ; hình thành câu hỏi lớn của bài học.`,
+        content: `Cặp đôi xem 3 ứng dụng AI mang nhãn “(minh hoạ)”: (A) Ứng dụng chụp ảnh sâu hại trên lá lúa gợi ý tên loài và cách phòng trừ; (B) Phần mềm đọc phim X-quang tại điểm khám phổi đánh dấu ca cần xét nghiệm thêm; (C) Ứng dụng miễn phí biến ảnh thành video hoạt hình 10 giây đăng mạng xã hội. HS xếp thứ tự từ có ích nhất đến ít có ích nhất về lâu dài và tự nêu 2 tiêu chí đã dùng.`,
+        steps: [
+          { b: `B1. Chuyển giao nhiệm vụ (1 phút)`, d: `GV chiếu hoặc viết lên bảng 3 ứng dụng minh hoạ; giao cặp đôi ghi thứ tự và 2 tiêu chí vào ô Hoạt động 1 trên Phiếu học tập 11.2.1.` },
+          { b: `B2. Thực hiện nhiệm vụ (2 phút)`, d: `HS thảo luận theo cặp, tự chọn thứ tự xếp hạng và xác định 2 tiêu chí đánh giá; GV quan sát, không gợi ý tiêu chí.` },
+          { b: `B3. Báo cáo, thảo luận (2 phút)`, d: `GV mời 3–4 cặp có thứ tự khác nhau đọc tiêu chí, ghi lên góc bảng thành “Bảng tiêu chí của lớp” (không nhận xét đúng/sai).` },
+          { b: `B4. Kết luận, nhận định (1 phút)`, d: `GV ghi câu hỏi lớn lên bảng; giữ “Bảng tiêu chí của lớp” tới Hoạt động 4 để cả lớp sửa lại. Kết quả HĐ1 không dùng đánh giá mức YCCĐ.` }
+        ],
+        product: `Ô Hoạt động 1 trên Phiếu học tập 11.2.1; “Bảng tiêu chí của lớp” ở góc bảng.`,
+        safety: `Không dùng công cụ AI thật; 3 dòng ứng dụng chỉ là tình huống minh hoạ không nêu tên sản phẩm thật; không phụ thuộc máy chiếu.`,
+        takeaway: `Muốn nói một ứng dụng AI “có ích cho xã hội” thì phải xét có ích cho ai, trong bao lâu và ai trả giá.`
+      },
+      {
+        id: 1,
+        shortLabel: `HĐ 2.1 · Hồ sơ An Giang`,
+        period: `Tiết 1 · 15 phút`,
+        yccd: `Hình thành YCCĐ 11.A2.1`,
+        title: `Hoạt động 2.1. Hình thành kiến thức: Hồ sơ một ứng dụng có ích`,
+        goal: `Đọc hồ sơ một ứng dụng AI có thật trong nông nghiệp, chỉ ra việc AI làm, ai được lợi, lợi ích trước mắt hay lâu dài; mỗi HS tự nêu một ví dụ ở lĩnh vực khác.`,
+        content: `Đọc Hồ sơ A (PL11.2.2 mặt 1): Phần mềm nhận diện sâu hại lúa qua ảnh triển khai thí điểm ở An Giang (Báo An Giang, 11/01/2022). Điền bảng 4 cột phần 1 Phiếu học tập 11.2.2. Sau đó mỗi HS viết Thẻ ví dụ cá nhân (lĩnh vực ngoài nông nghiệp: y tế, giao thông, thời tiết, giáo dục, môi trường…) kèm nguồn hoặc ghi “ví dụ tự nghĩ, chưa kiểm tra”.`,
+        steps: [
+          { b: `B1. Chuyển giao nhiệm vụ (1 phút)`, d: `GV kết nối từ ứng dụng (A) sang Hồ sơ A thí điểm tại An Giang; dặn nhóm chỉ dùng phần hồ sơ ở nửa trên mặt 1.` },
+          { b: `B2. Thực hiện nhiệm vụ (11 phút)`, d: `Đọc Hồ sơ A (3'), điền phần 1 Phiếu 11.2.2 (4'), viết thẻ ví dụ cá nhân (2'), đổi cặp chất vấn 2 câu: “Lâu dài vì sao?” và “Em biết điều này từ đâu?” (2').` },
+          { b: `B3. Báo cáo, thảo luận (2 phút)`, d: `Hai nhóm báo cáo cột 3 (lợi ích trước mắt/lâu dài) và cột 4 (điều hồ sơ chưa cho biết); các nhóm khác bổ sung và đối chiếu.` },
+          { b: `B4. Kết luận, nhận định (1 phút)`, d: `GV chốt 4 điều kiện kéo dài lợi ích. Thẻ ví dụ cá nhân được GV đọc cùng hồ sơ ngắn ở HĐ4 để đánh giá YCCĐ 11.A2.1.` }
+        ],
+        product: `Thẻ ví dụ trên Phiếu học tập 11.2.1 mặt 1 (minh chứng cá nhân); Phần 1 Phiếu học tập 11.2.2 (nhóm).`,
+        safety: `Không dùng công cụ AI thật. Phần mềm chỉ gợi ý tên loài sâu và cách phòng trừ; việc phun thuốc do nông dân quyết định, nghi ngờ thì hỏi cán bộ bảo vệ thực vật.`,
+        takeaway: `Lợi ích xã hội lâu dài khác tiện lợi trước mắt. Lợi ích chỉ kéo dài khi có điều kiện: dữ liệu được cập nhật, có người vận hành, có người chịu chi phí, người dùng tiếp tục dùng được.`
+      },
+      {
+        id: 2,
+        shortLabel: `HĐ 2.2 · Điện IEA`,
+        period: `Tiết 1 · 24 phút`,
+        yccd: `Hình thành YCCĐ 11.A2.2 (Bền vững)`,
+        title: `Hoạt động 2.2. Hình thành kiến thức: Phía sau màn hình của ứng dụng`,
+        goal: `Đọc số liệu năng lượng có ghi tổ chức, năm và loại số; hoàn thành ma trận bền vững có căn cứ cho ứng dụng ở Hồ sơ A và chỉ ra các đánh đổi.`,
+        content: `Trò chơi “Đoán số” (3 câu) + Thẻ số liệu “Phía sau màn hình” (ước tính, dự báo của IEA 2026; 1 TWh = 1 tỉ kWh) + Câu (b) về hiệu quả từng lượt và tổng điện năng + Ma trận bền vững 3 yếu tố (Năng lượng hiệu quả, Bảo vệ môi trường, Duy trì lâu dài không gây hại) trên Phần 2–3 Phiếu học tập 11.2.2.`,
+        steps: [
+          { b: `B1. Chuyển giao nhiệm vụ (2 phút)`, d: `GV nối từ ứng dụng tạo video (C) sang trung tâm dữ liệu; đọc 3 câu “Đoán số”, HS giơ thẻ A/B/C và chưa công bố đáp án.` },
+          { b: `B2. Thực hiện nhiệm vụ (14 phút)`, d: `Nhóm đọc thẻ số liệu tự chấm trò chơi và trả lời câu (b) (4'); GV xác nhận đáp án (1'); nhóm điền ma trận bền vững 3 dòng × 4 cột cho Hồ sơ A (9').` },
+          { b: `B3. Báo cáo, thảo luận (5 phút)`, d: `Tranh biện “Đánh đổi ở đâu?” giữa 2 nhóm có nhận định/đánh đổi khác nhau (mỗi nhóm trình bày 1', hỏi đáp có dẫn dữ kiện 2', lớp bổ sung 1').` },
+          { b: `B4. Kết luận, nhận định (3 phút)`, d: `GV chốt kiến thức năng lượng, đọc Điều 4 khoản 4 Luật Trí tuệ nhân tạo (134/2025/QH15) và thu phiếu cuối tiết 1.` }
+        ],
+        product: `Phần 2, 3 Phiếu học tập 11.2.2 (câu b và ma trận bền vững có căn cứ hoặc ghi “chưa đủ căn cứ, cần hỏi: …”).`,
+        safety: `Không dùng công cụ AI thật; thẻ số liệu ghi rõ tổ chức, năm, loại số; HS tự kết luận ô nào chưa đủ căn cứ, GV không điền thay.`,
+        takeaway: `Từng lượt hiệu quả hơn nhưng tổng điện vẫn tăng khi số lượt và tác vụ nặng (video, suy luận) tăng. Luôn hỏi ứng dụng chạy ở đâu, chạy bao nhiêu lượt và đánh đổi gì.`
+      },
+      {
+        id: 3,
+        shortLabel: `HĐ 2.3 · Công bằng`,
+        period: `Tiết 2 · 17 phút`,
+        yccd: `Hình thành YCCĐ 11.A2.2 (Công bằng)`,
+        title: `Hoạt động 2.3. Hình thành kiến thức: Ai được hưởng lợi?`,
+        goal: `Tính tỉ lệ trên bảng số liệu giả lập xã Tân Hòa, viết câu kết luận có số kèm giới hạn và phân tích ma trận công bằng 5 chiều cho Hồ sơ A.`,
+        content: `Bảng 1 giả lập xã Tân Hòa (200 hộ trồng lúa chia theo tuổi chủ hộ <45 và ≥45) đối chiếu lời giới thiệu giả định “miễn phí, 1/3 số hộ đã dùng”. Đọc Điều 5 khoản 3 Luật Trí tuệ nhân tạo (134/2025/QH15). Điền ma trận công bằng 5 chiều: Giới tính, Địa vị, Vùng miền, Điều kiện kinh tế, Chiều khác.`,
+        steps: [
+          { b: `B1. Chuyển giao nhiệm vụ (1 phút)`, d: `Đầu tiết 2, GV phát lại phiếu; nhấn mạnh đây là lời giới thiệu và bảng số liệu giả định để luyện tập, rồi đặt câu hỏi “Miễn phí đã công bằng chưa?”.` },
+          { b: `B2. Thực hiện nhiệm vụ (13 phút)`, d: `Nhóm tính các tỉ lệ (5'; nhóm tính chậm nhận dải tỉ lệ sẵn sau 2'); viết câu kết luận có số và giới hạn (3'); nghe Điều 5 khoản 3 (1'); điền ma trận công bằng 5 chiều (4').` },
+          { b: `B3. Báo cáo, thảo luận (2 phút)`, d: `Hai nhóm báo cáo tỉ lệ và câu kết luận; GV ghi bảng để các nhóm khác đối chiếu, phản hồi.` },
+          { b: `B4. Kết luận, nhận định (1 phút)`, d: `GV chốt về khoảng cách tiếp cận, nhấn mạnh bảng Tân Hòa là giả lập không dùng làm dẫn chứng cho chuyện thật.` }
+        ],
+        product: `Phần 4 Phiếu học tập 11.2.2 (tỉ lệ, câu kết luận có số, điều bảng chưa cho biết, ma trận công bằng 5 chiều).`,
+        safety: `Không thu thập dữ liệu cá nhân thật của HS hay gia đình; nếu HS kể chuyện riêng tư, GV ghi nhận ngắn và đưa lớp quay về tình huống giả định.`,
+        takeaway: `Ứng dụng miễn phí vẫn có thể bất công. Con số chung có thể che giấu nhóm bị bỏ lại; công bằng xét ở cơ hội tiếp cận và hỗ trợ phù hợp nhu cầu, không đồng nhất với tỉ lệ bằng nhau.`
+      },
+      {
+        id: 4,
+        shortLabel: `HĐ 3 · Hội đồng`,
+        period: `Tiết 2 · 15 phút`,
+        yccd: `Củng cố 11.A2.1 & 11.A2.2`,
+        title: `Hoạt động 3. Luyện tập: Hội đồng xã Tân Hòa xét nhân rộng`,
+        goal: `Vận dụng kiến thức bền vững và công bằng để ra quyết định nhân rộng ứng dụng trong 3 năm trên tình huống giả định có biến số kĩ thuật và chi phí mới.`,
+        content: `Thẻ đề xuất A (mặt 2 PL11.2.2) và Biên bản hội đồng (Phần 5 Phiếu 11.2.2). Phân vai hội đồng: Chủ tịch, thư kí, phản biện môi trường, phản biện công bằng, người nói thay nhóm chưa được lợi (chủ hộ lớn tuổi / ruộng sóng yếu), đại diện bên đề xuất.`,
+        steps: [
+          { b: `B1. Chuyển giao nhiệm vụ (1 phút)`, d: `GV nêu tình huống Hội đồng xã Tân Hòa xét đề xuất nhân rộng 3 năm; phân vai bảo đảm tiếng nói của nhóm bị ảnh hưởng có mặt khi quyết định.` },
+          { b: `B2. Thực hiện nhiệm vụ (6 phút)`, d: `Hội đồng thảo luận, chọn 1 trong 3 mức: Nhân rộng ngay / Nhân rộng có điều kiện / Chưa nhân rộng; ghi căn cứ bền vững, công bằng và điều kiện.` },
+          { b: `B3. Báo cáo, thảo luận (6 phút)`, d: `Chất vấn chéo giữa 2 cặp hội đồng chọn mức khác nhau (5'); cả lớp biểu quyết bằng ngón tay: 1 ngón = ngay, 2 ngón = có điều kiện, 3 ngón = chưa nhân rộng (1').` },
+          { b: `B4. Kết luận, nhận định (2 phút)`, d: `GV không chốt phương án nào đúng/sai, chỉ xét căn cứ đủ 2 mặt và chốt 3 câu hỏi tổng kết.` }
+        ],
+        product: `Phần 5 Phiếu học tập 11.2.2 (Biên bản hội đồng); phân bố biểu quyết toàn lớp.`,
+        safety: `Dữ kiện trên thẻ đề xuất là giả định; chính hội đồng con người ra quyết định và đặt điều kiện cho hệ thống AI.`,
+        takeaway: `Muốn có ích lâu dài cho xã hội thì phải hỏi cùng lúc ba câu: có ích cho ai, có duy trì được không mà không gây hại, có ai bị bỏ lại không.`
+      },
+      {
+        id: 5,
+        shortLabel: `HĐ 4 · Hồ sơ cá nhân`,
+        period: `Tiết 2 · 13 phút`,
+        yccd: `Minh chứng chính 11.A2.1 & 11.A2.2`,
+        title: `Hoạt động 4. Vận dụng: Hồ sơ ngắn của em`,
+        goal: `Mỗi HS tự viết hồ sơ ngắn 6 dòng phân tích lợi ích lâu dài, tính bền vững và công bằng cho một ứng dụng AI khác ứng dụng ở Thẻ ví dụ.`,
+        content: `Phiếu học tập 11.2.1 mặt 2: 6 dòng phân tích (ứng dụng, lợi ích lâu dài, bền vững kèm dữ kiện/nguồn, công bằng kèm chiều và dữ kiện/nguồn, điều kiện cải thiện không bắt buộc, nguồn hoặc “ví dụ tự nghĩ, chưa kiểm tra”) + Bảng kiểm tra đồng đẳng 3 dòng + dòng khai báo “Sản phẩm này không sử dụng công cụ AI”.`,
+        steps: [
+          { b: `B1. Chuyển giao nhiệm vụ (1 phút)`, d: `GV hướng dẫn 6 dòng trên mặt 2 Phiếu 11.2.1; nhắc làm hoàn toàn trên giấy, không dùng công cụ AI, không tra mạng trong giờ.` },
+          { b: `B2. Thực hiện nhiệm vụ (9 phút)`, d: `Cá nhân viết hồ sơ ngắn 6 dòng (7'); đổi phiếu cặp đôi chấm đồng đẳng 3 tiêu chí và ghi 1 góp ý (2').` },
+          { b: `B3. Báo cáo, thảo luận (2 phút)`, d: `Cả lớp quay lại “Bảng tiêu chí của lớp” từ Hoạt động 1: giữ, sửa hoặc bổ sung tiêu chí mới, kiểm tra xem thứ tự A–B–C có đổi không.` },
+          { b: `B4. Kết luận, nhận định (1 phút)`, d: `Chốt lại bằng 3 câu hỏi lớn của bài; thu Phiếu học tập 11.2.1 để đánh giá minh chứng cá nhân chính cho 11.A2.1 và 11.A2.2.` }
+        ],
+        product: `Hồ sơ ngắn trên Phiếu học tập 11.2.1 mặt 2 (minh chứng cá nhân chính của 11.A2.1 và 11.A2.2).`,
+        safety: `Nhiệm vụ không cho phép dùng AI; không ghi tên hay thông tin của người quen; không dùng bảng giả lập Tân Hòa làm dẫn chứng cho chuyện thật.`,
+        takeaway: `Đọc kỹ bằng chứng và nguồn trước khi tin một hệ thống AI vừa có ích, vừa bền vững và vừa công bằng.`
+      }
+    ];
+
+    const IEA_QUESTIONS = [
+      {
+        id: `iea1`,
+        q: `(1) Theo dự báo của Cơ quan Năng lượng Quốc tế (IEA, 2026), năm 2030 trung tâm dữ liệu dùng khoảng bao nhiêu phần trăm nhu cầu điện thế giới?`,
+        opts: [
+          { k: `A`, t: `A. 0,3%` },
+          { k: `B`, t: `B. 3%` },
+          { k: `C`, t: `C. 30%` }
+        ],
+        ans: `B`,
+        explain: `Đáp án B (~3%). Dự báo khoảng 950 TWh vào năm 2030 cho toàn bộ các trung tâm dữ liệu trên thế giới (không chỉ riêng AI).`
+      },
+      {
+        id: `iea2`,
+        q: `(2) Từ năm 2025 (~485 TWh) đến năm 2030 (~950 TWh), điện năng trung tâm dữ liệu dự báo sẽ:`,
+        opts: [
+          { k: `A`, t: `A. Giảm` },
+          { k: `B`, t: `B. Gần như giữ nguyên` },
+          { k: `C`, t: `C. Gần gấp đôi` }
+        ],
+        ans: `C`,
+        explain: `Đáp án C (gần gấp đôi: 485 TWh → 950 TWh). Riêng các trung tâm dữ liệu chuyên cho AI, lượng điện dùng dự báo tăng gấp ba trong giai đoạn này.`
+      },
+      {
+        id: `iea3`,
+        q: `(3) IEA so sánh điện của một câu hỏi văn bản đơn giản gửi cho AI với điện một chiếc ti vi chạy trong cùng khoảng thời gian. Câu hỏi gửi AI tốn:`,
+        opts: [
+          { k: `A`, t: `A. Ít hơn` },
+          { k: `B`, t: `B. Bằng` },
+          { k: `C`, t: `C. Nhiều hơn` }
+        ],
+        ans: `A`,
+        explain: `Đáp án A (thường ít điện hơn một chiếc ti vi). Nhưng tạo video, suy luận và tác nhân AI có thể tốn gấp hàng trăm, hàng nghìn lần tạo văn bản đơn giản.`
+      }
+    ];
+
+    const COUNCIL_OUTCOMES = {
+      1: {
+        badge: `1 ngón tay · Nhân rộng ngay`,
+        colorClass: `is-ochre`,
+        summary: `Hội đồng đồng ý triển khai toàn xã ngay, nhưng vẫn phải chứng minh đầy đủ cả hai mặt căn cứ và chịu trách nhiệm nếu phát sinh rủi ro.`,
+        benvung: `Cần chỉ rõ nguồn điện/máy chủ, người chịu chi phí bảo trì sau giai đoạn thí điểm và kế hoạch cập nhật dữ liệu sâu hại trong 3 năm.`,
+        congvang: `Phải trả lời được: 54% hộ ≥45 tuổi chưa có smartphone (hoặc hộ ở vùng sóng yếu) sẽ tiếp cận bằng cách nào để không bị gạt ra ngoài?`,
+        condition: `Gợi ý phản biện: Quyết định “nhân rộng ngay” thường dễ bỏ sót nhóm yếu thế nếu chưa giải quyết xong chi phí duy trì và hướng dẫn tại chỗ.`
+      },
+      2: {
+        badge: `2 ngón tay · Nhân rộng có điều kiện`,
+        colorClass: `is-leaf`,
+        summary: `Phương án cân bằng phổ biến: cho phép nhân rộng từng bước kèm các điều kiện ràng buộc về kĩ thuật, chi phí và hỗ trợ nhóm chưa được lợi.`,
+        benvung: `Nêu rõ phương án chạy mô hình tiết kiệm năng lượng, xác định đầu mối vận hành tại xã/hợp tác xã và duy trì bước nông dân tự quyết định khi phun thuốc.`,
+        congvang: `Bố trí điểm hỗ trợ/cán bộ khuyến nông hướng dẫn tại chỗ cho chủ hộ lớn tuổi, hỗ trợ dùng chung thiết bị hoặc phiên bản ngoại tuyến tại nơi sóng yếu.`,
+        condition: `Điều kiện bắt buộc: Đánh giá lại tỉ lệ sử dụng thực tế và độ hài lòng của các nhóm sau 6 tháng–1 năm trước khi mở rộng tiếp.`
+      },
+      3: {
+        badge: `3 ngón tay · Chưa nhân rộng`,
+        colorClass: `is-ochre`,
+        summary: `Tạm dừng nhân rộng do thiếu căn cứ then chốt về chi phí duy trì 3 năm, nơi xử lí dữ liệu hoặc khoảng cách tiếp cận quá lớn.`,
+        benvung: `Hồ sơ hiện chưa chứng minh được nguồn kinh phí duy trì dài hạn và tổng điện năng khi toàn xã sử dụng đồng loạt.`,
+        congvang: `Tỉ lệ tiếp cận nhóm ≥45 tuổi chỉ đạt 15% (so với 60% ở nhóm <45 tuổi); nếu nhân rộng ngay có nguy cơ làm gia tăng khoảng cách số tại địa phương.`,
+        condition: `Việc cần làm trước: Bổ sung khảo sát nhu cầu hộ không có smartphone, làm rõ nguồn tài chính 3 năm và chạy thử nghiệm có kèm hướng dẫn tại thôn.`
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        type: `mcq`,
+        tag: `YCCĐ 11.A2.1`,
+        question: `Theo Khung nội dung Giáo dục AI (Quyết định 2422/QĐ-BGDĐT), yêu cầu cần đạt 11.A2.1 tập trung vào nội dung nào?`,
+        options: [
+          `Lập trình và huấn luyện mô hình mạng nơ-ron nhân tạo từ đầu`,
+          `Nêu được ví dụ về một số ứng dụng AI có tác động tích cực và mang lại lợi ích xã hội lâu dài`,
+          `Phân biệt thuật toán phân cụm và thuật toán phân lớp trên dữ liệu lớn`,
+          `Thiết kế giao diện ứng dụng di động phục vụ giải trí trực tuyến`
+        ],
+        answer: 1,
+        explain: `YCCĐ 11.A2.1 yêu cầu học sinh nêu được ví dụ về một số ứng dụng AI có tác động tích cực và mang lại lợi ích xã hội lâu dài (như AI trong nông nghiệp, y tế…), kèm làm rõ làm gì, lĩnh vực nào, tốt cho ai và điều kiện kéo dài lợi ích.`
+      },
+      {
+        id: 2,
+        type: `mcq`,
+        tag: `HĐ 1 & 2.1`,
+        question: `Điểm khác biệt cốt lõi giữa “tiện lợi trước mắt” và “lợi ích xã hội lâu dài” của một ứng dụng AI là gì?`,
+        options: [
+          `Tiện lợi trước mắt luôn miễn phí, còn lợi ích xã hội lâu dài luôn thu phí rất cao`,
+          `Lợi ích xã hội lâu dài giúp nhiều người tiếp tục hưởng lợi bền bỉ qua nhiều năm khi đủ điều kiện duy trì, không chỉ là trải nghiệm một lần`,
+          `Lợi ích xã hội lâu dài chỉ có thể đạt được trong lĩnh vực tạo video giải trí`,
+          `Tiện lợi trước mắt luôn tiêu tốn ít điện năng hơn lợi ích lâu dài`
+        ],
+        answer: 1,
+        explain: `Hoạt động 2.1 chốt: Lợi ích xã hội lâu dài khác với tiện lợi trước mắt của một người ở một thời điểm; nó đòi hỏi giá trị cộng đồng bền vững qua nhiều năm (ví dụ 5 năm nữa vẫn có người được lợi).`
+      },
+      {
+        id: 3,
+        type: `mcq`,
+        tag: `HĐ 2.1 · Điều kiện kéo dài`,
+        question: `Theo kết luận ở Hoạt động 2.1, để lợi ích của một ứng dụng AI (như nhận diện sâu hại lúa) thực sự kéo dài, cần có nhóm điều kiện nào sau đây?`,
+        options: [
+          `Chỉ cần ứng dụng có giao diện đẹp và được chia sẻ nhiều trên mạng xã hội`,
+          `Dữ liệu được cập nhật, có người vận hành, có người chịu chi phí và người dùng tiếp tục dùng được`,
+          `Phải loại bỏ hoàn toàn sự tham gia kiểm tra của con người`,
+          `Ứng dụng phải chạy miễn phí vĩnh viễn không cần kinh phí bảo trì`
+        ],
+        answer: 1,
+        explain: `Câu chốt chung HĐ 2.1 nêu đúng 4 điều kiện giúp lợi ích kéo dài: dữ liệu được cập nhật, có người vận hành, có người chịu chi phí, và người dùng tiếp tục dùng được.`
+      },
+      {
+        id: 4,
+        type: `mcq`,
+        tag: `Hồ sơ A · An Giang`,
+        question: `Trong Hồ sơ A (phần mềm nhận diện sâu hại lúa qua ảnh thí điểm tại An Giang), ai là người giữ quyền quyết định cuối cùng về việc xử lí trên đồng ruộng?`,
+        options: [
+          `Phần mềm AI tự động ra lệnh phun thuốc không cần thông báo`,
+          `Người trồng lúa quyết định việc phun thuốc và hỏi cán bộ bảo vệ thực vật khi nghi ngờ`,
+          `Nhân viên kĩ thuật ở trung tâm dữ liệu quốc tế`,
+          `Không cần ai kiểm tra vì gợi ý của AI luôn chính xác tuyệt đối`
+        ],
+        answer: 1,
+        explain: `Mục Điểm kiểm soát AI của HĐ 2.1 quy định rõ: phần mềm chỉ đưa ra gợi ý tên loài và cách phòng trừ; việc có phun thuốc hay không do người trồng lúa quyết định, khi nghi ngờ thì hỏi cán bộ bảo vệ thực vật.`
+      },
+      {
+        id: 5,
+        type: `mcq`,
+        tag: `HĐ 2.2 · IEA (2026)`,
+        question: `Theo dự báo của Cơ quan Năng lượng Quốc tế (IEA, 2026), đến năm 2030 các trung tâm dữ liệu dự kiến tiêu thụ khoảng bao nhiêu phần trăm tổng nhu cầu điện thế giới?`,
+        options: [
+          `Khoảng 0,3%`,
+          `Khoảng 3%`,
+          `Khoảng 30%`,
+          `Khoảng 48,5%`
+        ],
+        answer: 1,
+        explain: `Đáp án trò chơi “Đoán số” câu 1: khoảng 3% nhu cầu điện thế giới vào năm 2030 (~950 TWh, tính chung cho mọi trung tâm dữ liệu).`
+      },
+      {
+        id: 6,
+        type: `mcq`,
+        tag: `HĐ 2.2 · IEA (2026)`,
+        question: `Cũng theo dự báo của IEA (2026) từ năm 2025 đến năm 2030, mức điện năng tiêu thụ của trung tâm dữ liệu nói chung và riêng trung tâm dữ liệu chuyên cho AI thay đổi ra sao?`,
+        options: [
+          `Chung giảm một nửa; riêng AI giữ nguyên`,
+          `Chung giữ nguyên khoảng 485 TWh; riêng AI tăng gấp đôi`,
+          `Chung tăng gần gấp đôi (485 → 950 TWh); riêng AI dự báo tăng gấp ba`,
+          `Chung tăng gấp mười; riêng AI tăng gấp đôi`
+        ],
+        answer: 2,
+        explain: `Thẻ số liệu “Phía sau màn hình” nêu: trung tâm dữ liệu dùng ~485 TWh năm 2025, dự báo ~950 TWh năm 2030 (gần gấp đôi); riêng các trung tâm dữ liệu chuyên cho AI dự báo tăng gấp ba.`
+      },
+      {
+        id: 7,
+        type: `mcq`,
+        tag: `HĐ 2.2 · Đơn vị & Tác vụ`,
+        question: `Nhận định nào sau đây đúng khi đọc Thẻ số liệu “Phía sau màn hình” (IEA, 2026)?`,
+        options: [
+          `1 TWh tương đương 1 triệu kWh điện năng`,
+          `Một câu hỏi văn bản đơn giản thường tốn nhiều điện hơn một chiếc tivi chạy cùng thời gian`,
+          `Một câu hỏi văn bản đơn giản thường tốn ít điện hơn một chiếc tivi chạy cùng thời gian, nhưng tạo video hay tác nhân AI có thể tốn gấp hàng trăm, hàng nghìn lần`,
+          `Mọi tác vụ AI (văn bản, video, suy luận) đều tốn một lượng điện như nhau`
+        ],
+        answer: 2,
+        explain: `TWh bằng 1 tỉ kWh. IEA ước tính một câu hỏi văn bản đơn giản thường tốn ít điện hơn chiếc tivi chạy cùng thời gian, nhưng tạo video, suy luận, tác nhân AI có thể tốn gấp hàng trăm, hàng nghìn lần.`
+      },
+      {
+        id: 8,
+        type: `mcq`,
+        tag: `HĐ 2.2 · Câu (b)`,
+        question: `Vì sao việc AI xử lí từng lượt ngày càng hiệu quả năng lượng hơn vẫn KHÔNG làm tổng điện năng tiêu thụ của các trung tâm dữ liệu giảm xuống?`,
+        options: [
+          `Vì số lượt sử dụng tăng rất nhanh và các tác vụ nặng như tạo video, suy luận, tác nhân AI ngày càng phổ biến`,
+          `Vì các trung tâm dữ liệu không sử dụng phần cứng tiết kiệm điện`,
+          `Vì mỗi chiếc điện thoại tự động nhân đôi lượng điện gửi lên mạng`,
+          `Vì người dùng không còn dùng văn bản mà chỉ dùng bảng tính`
+        ],
+        answer: 0,
+        explain: `Đáp án câu (b) ở PL11.2.4: Không, vì số lượt dùng và các loại tác vụ tiêu tốn nhiều điện (tạo video, suy luận, tác nhân AI) tăng nhanh hơn mức tiết kiệm trên từng lượt.`
+      },
+      {
+        id: 9,
+        type: `mcq`,
+        tag: `YCCĐ 11.A2.2 · Trung thực số liệu`,
+        question: `Khi điền Ma trận bền vững hoặc Hồ sơ ngắn mà tài liệu không cho biết nơi phần mềm chạy (máy chủ hay điện thoại) và mức tiêu thụ điện cụ thể, học sinh nên làm gì?`,
+        options: [
+          `Tự bịa một con số hợp lí để ô ma trận không bị trống`,
+          `Ghi “chưa đủ căn cứ” kèm câu hỏi cụ thể cần hỏi thêm để kiểm chứng`,
+          `Khẳng định chắc chắn ứng dụng tiết kiệm 100% điện năng`,
+          `Chép lại số liệu 485 TWh của thế giới gán cho riêng ứng dụng đó`
+        ],
+        answer: 1,
+        explain: `YCCĐ 11.A2.2 yêu cầu mỗi nhận định phải có dữ kiện hoặc nguồn; điều chưa biết phải ghi rõ “chưa đủ căn cứ, cần hỏi: …”.`
+      },
+      {
+        id: 10,
+        type: `mcq`,
+        tag: `YCCĐ 11.A2.2 · Bền vững`,
+        question: `Ngoài việc sử dụng năng lượng hiệu quả và góp phần bảo vệ môi trường, yếu tố thứ ba của tính bền vững trong YCCĐ 11.A2.2 là gì?`,
+        options: [
+          `Tốc độ trả lời dưới 0,5 giây ở mọi khu vực`,
+          `Giao diện có thể tùy biến thành video hoạt hình`,
+          `Duy trì lâu dài mà không gây hại đến con người hay thiên nhiên`,
+          `Có ít nhất 1 triệu lượt tải trong tháng đầu tiên`
+        ],
+        answer: 2,
+        explain: `Nguyên văn YCCĐ 11.A2.2 xác định 3 yếu tố bền vững: sử dụng năng lượng hiệu quả, góp phần bảo vệ môi trường, và duy trì lâu dài mà không gây hại đến con người hay thiên nhiên.`
+      },
+      {
+        id: 11,
+        type: `mcq`,
+        tag: `HĐ 2.3 · Bảng 1 Tân Hòa`,
+        question: `Trong Bảng 1 (số liệu giả lập 200 hộ trồng lúa ở xã Tân Hòa), chi tiết nào cho thấy con số chung “33% số hộ đã dùng” đã che lấp sự chênh lệch?`,
+        options: [
+          `Cả hai nhóm tuổi đều có đúng 33% hộ đã dùng`,
+          `Nhóm chủ hộ dưới 45 tuổi có 60% hộ đã dùng (48/80), trong khi nhóm từ 45 tuổi trở lên chỉ có 15% hộ đã dùng (18/120)`,
+          `Nhóm từ 45 tuổi trở lên có tỉ lệ dùng cao hơn vì tổng số hộ là 120 hộ`,
+          `Tỉ lệ có điện thoại thông minh của hai nhóm bằng nhau (63%)`
+        ],
+        answer: 1,
+        explain: `Tính tỉ lệ từ Bảng 1: Nhóm <45 tuổi có 48/80 = 60% đã dùng (90% có smartphone); nhóm ≥45 tuổi chỉ có 18/120 = 15% đã dùng (chỉ 45% có smartphone). Con số chung 66/200 = 33% che khuất nhóm ≥45 tuổi.`
+      },
+      {
+        id: 12,
+        type: `mcq`,
+        tag: `HĐ 2.3 · Tư duy phản biện`,
+        question: `Trước lời giới thiệu “Ứng dụng miễn phí, 1/3 số hộ đã dùng ít nhất một lần”, câu hỏi nào giúp nhận diện đúng giới hạn của số liệu?`,
+        options: [
+          `“Dùng ít nhất một lần” đã chắc chắn là “hưởng lợi lâu dài” chưa, và vì sao những hộ còn lại chưa dùng (thiếu thiết bị, thiếu hướng dẫn, sóng yếu…)?`,
+          `Logo của ứng dụng được thiết kế bằng phần mềm nào?`,
+          `Ứng dụng có tạo được ảnh hoạt hình cho người trẻ không?`,
+          `Có bao nhiêu trung tâm dữ liệu trên toàn thế giới?`
+        ],
+        answer: 0,
+        explain: `HĐ 2.3 đặt đúng câu hỏi trọng tâm (3) và (2): “Dùng ít nhất một lần” chưa đồng nghĩa với hưởng lợi lâu dài; muốn biết ai hưởng lợi lâu dài cần thêm cột theo dõi việc dùng thường xuyên và kết quả thực tế.`
+      },
+      {
+        id: 13,
+        type: `mcq`,
+        tag: `Luật TTNT · Điều 5 khoản 3`,
+        question: `Theo Điều 5 khoản 3 Luật Trí tuệ nhân tạo số 134/2025/QH15, chính sách của Nhà nước hướng tới những nhóm đối tượng nào để thu hẹp khoảng cách số?`,
+        options: [
+          `Chỉ hỗ trợ các doanh nghiệp công nghệ tại các đô thị lớn`,
+          `Hỗ trợ người khuyết tật, người nghèo, người dân tộc thiểu số nhằm bảo đảm quyền tiếp cận, học tập và thụ hưởng lợi ích từ AI`,
+          `Chỉ áp dụng cho học sinh chuyên Tin học cấp THPT`,
+          `Hạn chế người cao tuổi sử dụng các ứng dụng công nghệ số`
+        ],
+        answer: 1,
+        explain: `Nguyên văn Điều 5 khoản 3 Luật Trí tuệ nhân tạo 134/2025/QH15 nêu rõ chính sách khuyến khích ứng dụng AI phục vụ an sinh xã hội, hỗ trợ người khuyết tật, người nghèo, người dân tộc thiểu số để thu hẹp khoảng cách số.`
+      },
+      {
+        id: 14,
+        type: `mcq`,
+        tag: `HĐ 3 · Hội đồng Tân Hòa`,
+        question: `Trong Hoạt động 3 (Hội đồng xã Tân Hòa xét nhân rộng 3 năm), vì sao nhóm phân vai bắt buộc phải có “người nói thay nhóm chưa được lợi”?`,
+        options: [
+          `Để tăng thêm số thành viên ngồi họp cho đủ 6 người`,
+          `Để tiếng nói và trở ngại thực tế của nhóm bị ảnh hưởng (hộ lớn tuổi, vùng sóng yếu) được đưa trực tiếp vào quyết định nhân rộng`,
+          `Vì nhóm chưa được lợi không có quyền hiểu về công nghệ`,
+          `Để ép hội đồng bắt buộc chọn phương án “Chưa nhân rộng”`
+        ],
+        answer: 1,
+        explain: `Mục B1 của HĐ 3 nêu rõ vai trò này nhằm đảm bảo “tiếng nói của nhóm bị ảnh hưởng có mặt khi hội đồng quyết định”, gắn với Bảng kiểm tra lấy con người làm trung tâm.`
+      },
+      {
+        id: 15,
+        type: `mcq`,
+        tag: `HĐ 4 · An toàn & Kiểm soát AI`,
+        question: `Khi viết Hồ sơ ngắn cá nhân trên Phiếu học tập 11.2.1 (mặt 2) ở Hoạt động 4, yêu cầu nào về kiểm soát AI và dữ liệu là đúng quy định?`,
+        options: [
+          `Nhờ chatbot viết nháp 6 dòng rồi đánh dấu đã dùng AI`,
+          `Lấy số liệu giả lập xã Tân Hòa làm dẫn chứng chứng minh cho một ứng dụng có thật`,
+          `Làm hoàn toàn trên giấy, không dùng công cụ AI, không ghi thông tin cá nhân người quen và ghi rõ nguồn hoặc “ví dụ tự nghĩ, chưa kiểm tra”`,
+          `Ghi đầy đủ họ tên và tình trạng kinh tế của gia đình hàng xóm vào cột công bằng`
+        ],
+        answer: 2,
+        explain: `Mục e HĐ 4 nhấn mạnh: nhiệm vụ này không cho phép dùng AI (có dòng xác nhận trên phiếu), không ghi thông tin cá nhân người quen, và Bảng kiểm tra đồng đẳng yêu cầu không dùng bảng giả lập làm dẫn chứng cho chuyện thật.`
+      },
+      {
+        id: 16,
+        type: `tf`,
+        tag: `Đúng / Sai · Câu 16`,
+        question: `Nhận định: “Một ứng dụng AI được coi là công bằng khi và chỉ khi tỉ lệ người đã sử dụng giữa mọi nhóm tuổi, vùng miền và điều kiện kinh tế phải bằng nhau tuyệt đối.”`,
+        options: [
+          `Đúng`,
+          `Sai`
+        ],
+        answer: 1,
+        explain: `Sai. PL11.2.4 và câu chốt HĐ 2.3 khẳng định: công bằng không đồng nhất với kết quả tỉ lệ bằng nhau giữa mọi nhóm, mà nằm ở cơ hội tiếp cận, việc đáp ứng nhu cầu hỗ trợ khác nhau (như hướng dẫn tại chỗ cho người lớn tuổi) và phân bổ công bằng lợi ích–gánh nặng.`
+      },
+      {
+        id: 17,
+        type: `tf`,
+        tag: `Đúng / Sai · Câu 17`,
+        question: `Nhận định: “Các con số 485 TWh (năm 2025) và 950 TWh (năm 2030) trong thẻ số liệu IEA (2026) là số liệu ước tính và dự báo tính bằng mô hình, không phải số đo đếm trực tiếp.”`,
+        options: [
+          `Đúng`,
+          `Sai`
+        ],
+        answer: 0,
+        explain: `Đúng. Thẻ số liệu “Phía sau màn hình” ghi rõ hai mục của IEA (2026) là ước tính, dự báo tính bằng mô hình. Khi dùng số liệu năng lượng, cần ghi rõ tổ chức, năm và loại số (đo, ước tính hay giả định).`
+      },
+      {
+        id: 18,
+        type: `tf`,
+        tag: `Đúng / Sai · Câu 18`,
+        question: `Nhận định: “Bảng 1 (200 hộ trồng lúa ở xã Tân Hòa) là số liệu giả lập phục vụ luyện tập tính tỉ lệ và phân tích, không được dùng làm dẫn chứng cho chuyện thật.”`,
+        options: [
+          `Đúng`,
+          `Sai`
+        ],
+        answer: 0,
+        explain: `Đúng. Tên xã Tân Hòa là hư cấu và Bảng 1 mang nhãn số liệu giả định. Kết luận ở HĐ 2.3 và Bảng kiểm tra đồng đẳng ở HĐ 4 đều nghiêm cấm dùng bảng giả lập làm dẫn chứng cho sự việc có thật.`
+      },
+      {
+        id: 19,
+        type: `tf`,
+        tag: `Đúng / Sai · Câu 19`,
+        question: `Nhận định: “Điều 5 khoản 3 Luật Trí tuệ nhân tạo (134/2025/QH15) là quy định chế tài xử phạt hành chính trực tiếp đối với những ứng dụng nông nghiệp chưa có người lớn tuổi dùng.”`,
+        options: [
+          `Đúng`,
+          `Sai`
+        ],
+        answer: 1,
+        explain: `Sai. KHBD HĐ 2.3 lưu ý rõ: Điều 5 khoản 3 là chính sách khuyến khích của Nhà nước nhằm bảo đảm quyền tiếp cận và thu hẹp khoảng cách số, không phải điều cấm hay quy định xử phạt.`
+      },
+      {
+        id: 20,
+        type: `tf`,
+        tag: `Đúng / Sai · Câu 20`,
+        question: `Nhận định: “Để đánh giá một ứng dụng AI có ích lâu dài cho xã hội, cần hỏi cùng lúc ba câu: Có ích cho ai? Có duy trì được không mà không gây hại? Có ai bị bỏ lại không?”`,
+        options: [
+          `Đúng`,
+          `Sai`
+        ],
+        answer: 0,
+        explain: `Đúng. Đây là câu chốt tổng kết chung của Hoạt động 3 và Hoạt động 4 trong KHBD Bài 2, liên kết trọn vẹn cả hai YCCĐ 11.A2.1 và 11.A2.2.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    let appState = {
+      activeStage: 0,
+      benefitTab: `short`,
+      tanHoaMode: `pct`,
+      councilDecision: 2,
+      ieaGuesses: {},
+      quizMode: `study`,      // 'study' | 'exam'
+      quizFilter: `all`,      // 'all' | 'mcq' | 'tf' | 'wrong'
+      quizAnswers: {},        // { [qId]: optionIndex }
+      quizSubmitted: false
+    };
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence errors safely
+      }
+    }
+
+    // =========================================================================
+    // 3. THREE.JS 3D INTERACTIVE DIORAMA
+    // =========================================================================
+    let threeScene, threeCamera, threeRenderer;
+    let stationGroups = [];
+    let clickableMeshes = [];
+    let autoRotate = true;
+    let isOverview = false;
+    let orbitTheta = 0.65;
+    let orbitPhi = 0.92;
+    let orbitRadius = 11.5;
+    let targetLookAt = null;
+    let currentLookAt = null;
+    let pointerDownPos = null;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let animFrameId = null;
+
+    const STATION_POSITIONS = [
+      { x: -6.5, z: -2.2 },  // 0: HĐ 1 Ranking Pillars
+      { x: -3.2, z: 2.2 },   // 1: HĐ 2.1 Rice Field & AI Scanner
+      { x: 0.2, z: -2.4 },   // 2: HĐ 2.2 IEA Data Center Towers
+      { x: 3.4, z: 2.3 },    // 3: HĐ 2.3 Tan Hoa Fairness Blocks
+      { x: 6.4, z: -1.8 },   // 4: HĐ 3 Council Table
+      { x: 9.0, z: 1.5 }     // 5: HĐ 4 Personal Dossier
+    ];
+
+    function getCssToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    function initThreeScene() {
+      const canvas = document.getElementById(`three-canvas`);
+      const shell = document.getElementById(`canvas-shell`);
+      if (!canvas || !shell || typeof THREE === `undefined`) return;
+
+      const cPrimary = new THREE.Color(getCssToken(`--primary`, `#366948`));
+      const cLeaf = new THREE.Color(getCssToken(`--primary-container`, `#d8efe0`));
+      const cTertiary = new THREE.Color(getCssToken(`--tertiary`, `#8f5822`));
+      const cOchreSoft = new THREE.Color(getCssToken(`--tertiary-container`, `#f2d4a7`));
+      const cLoam = new THREE.Color(getCssToken(`--surface-container`, `#e8e0d2`));
+      const cTopsoil = new THREE.Color(getCssToken(`--surface-container-high`, `#ddd3c2`));
+      const cDark = new THREE.Color(getCssToken(`--on-surface`, `#2a302b`));
+      const cError = new THREE.Color(getCssToken(`--error`, `#b83230`));
+      const cSlate = new THREE.Color(getCssToken(`--data-4`, `#4b6b78`));
+
+      threeScene = new THREE.Scene();
+
+      const w = shell.clientWidth || 640;
+      const h = shell.clientHeight || 440;
+      threeCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+
+      threeRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      threeRenderer.setSize(w, h);
+      threeRenderer.shadowMap.enabled = true;
+      threeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      targetLookAt = new THREE.Vector3(STATION_POSITIONS[0].x, 0.6, STATION_POSITIONS[0].z);
+      currentLookAt = targetLookAt.clone();
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+      threeScene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xfff6e5, 1.05);
+      dirLight.position.set(10, 16, 11);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 45;
+      dirLight.shadow.camera.left = -14;
+      dirLight.shadow.camera.right = 14;
+      dirLight.shadow.camera.top = 12;
+      dirLight.shadow.camera.bottom = -12;
+      threeScene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0xd8efe0, 0.35);
+      fillLight.position.set(-10, 6, -8);
+      threeScene.add(fillLight);
+
+      // Base Terraced Board
+      const baseGeo = new THREE.BoxGeometry(20.5, 0.5, 9.2);
+      const baseMat = new THREE.MeshStandardMaterial({ color: cLoam, roughness: 0.9 });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.position.set(1.2, -0.35, 0);
+      baseMesh.receiveShadow = true;
+      threeScene.add(baseMesh);
+
+      // Connecting Spline Path between 6 stations
+      const curvePts = STATION_POSITIONS.map(p => new THREE.Vector3(p.x, 0.06, p.z));
+      const curve = new THREE.CatmullRomCurve3(curvePts);
+      const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.08, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({ color: cTertiary, roughness: 0.5 });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      threeScene.add(tubeMesh);
+
+      // Helper to build a station plinth + register clickable
+      function createStationBase(idx, isPeriod1) {
+        const group = new THREE.Group();
+        const pos = STATION_POSITIONS[idx];
+        group.position.set(pos.x, 0, pos.z);
+
+        const padGeo = new THREE.CylinderGeometry(1.35, 1.48, 0.24, 24);
+        const padMat = new THREE.MeshStandardMaterial({
+          color: isPeriod1 ? cOchreSoft : cLeaf,
+          roughness: 0.75
+        });
+        const pad = new THREE.Mesh(padGeo, padMat);
+        pad.position.y = 0.05;
+        pad.receiveShadow = true;
+        pad.castShadow = true;
+        pad.userData = { stageIdx: idx };
+        group.add(pad);
+        clickableMeshes.push(pad);
+
+        // Selection ring
+        const ringGeo = new THREE.RingGeometry(1.42, 1.56, 32);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: cPrimary,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: idx === 0 ? 0.95 : 0.15
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.18;
+        group.add(ring);
+        group.userData = { ring: ring, baseY: 0, idx: idx };
+
+        threeScene.add(group);
+        stationGroups.push(group);
+        return group;
+      }
+
+      // Station 0: 3 Ranking Pillars (A, B, C)
+      const g0 = createStationBase(0, true);
+      const heights0 = [1.45, 1.15, 0.65];
+      const colors0 = [cPrimary, cSlate, cTertiary];
+      heights0.forEach((ht, i) => {
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, ht, 0.45),
+          new THREE.MeshStandardMaterial({ color: colors0[i], roughness: 0.45 })
+        );
+        b.position.set((i - 1) * 0.58, 0.16 + ht / 2, 0);
+        b.castShadow = true;
+        b.userData = { stageIdx: 0 };
+        g0.add(b);
+        clickableMeshes.push(b);
+      });
+
+      // Station 1: Rice Plot + Floating AI Leaf Scanner (An Giang)
+      const g1 = createStationBase(1, true);
+      const plot = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.18, 1.5),
+        new THREE.MeshStandardMaterial({ color: cTopsoil, roughness: 0.85 })
+      );
+      plot.position.y = 0.22;
+      plot.userData = { stageIdx: 1 };
+      g1.add(plot);
+      clickableMeshes.push(plot);
+
+      for (let rx = -0.45; rx <= 0.45; rx += 0.45) {
+        for (let rz = -0.45; rz <= 0.45; rz += 0.45) {
+          const stalk = new THREE.Mesh(
+            new THREE.ConeGeometry(0.14, 0.72, 6),
+            new THREE.MeshStandardMaterial({ color: cPrimary, roughness: 0.6 })
+          );
+          stalk.position.set(rx, 0.66, rz);
+          stalk.castShadow = true;
+          stalk.userData = { stageIdx: 1 };
+          g1.add(stalk);
+          clickableMeshes.push(stalk);
+        }
+      }
+      const scanner = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.05, 10, 24),
+        new THREE.MeshStandardMaterial({ color: cTertiary, roughness: 0.3 })
+      );
+      scanner.rotation.x = Math.PI / 2;
+      scanner.position.y = 1.35;
+      scanner.userData = { stageIdx: 1, floatBob: true };
+      g1.add(scanner);
+
+      // Station 2: IEA Data Center Towers (485 -> 950 TWh + 3x AI)
+      const g2 = createStationBase(2, true);
+      const towerSpecs = [
+        { x: -0.55, h: 0.95, col: cSlate },
+        { x: 0.0, h: 1.85, col: cTertiary },
+        { x: 0.55, h: 2.35, col: cError }
+      ];
+      towerSpecs.forEach(spec => {
+        const tw = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, spec.h, 0.42),
+          new THREE.MeshStandardMaterial({ color: spec.col, roughness: 0.35 })
+        );
+        tw.position.set(spec.x, 0.16 + spec.h / 2, 0);
+        tw.castShadow = true;
+        tw.userData = { stageIdx: 2 };
+        g2.add(tw);
+        clickableMeshes.push(tw);
+      });
+
+      // Station 3: Tan Hoa Fairness Split (60% vs 15% vs 33% avg)
+      const g3 = createStationBase(3, false);
+      const fSpecs = [
+        { x: -0.56, h: 1.65, col: cPrimary },  // <45: 60%
+        { x: 0.0, h: 0.92, col: cTertiary },   // avg: 33%
+        { x: 0.56, h: 0.45, col: cError }      // >=45: 15%
+      ];
+      fSpecs.forEach(spec => {
+        const fb = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.22, spec.h, 16),
+          new THREE.MeshStandardMaterial({ color: spec.col, roughness: 0.45 })
+        );
+        fb.position.set(spec.x, 0.16 + spec.h / 2, 0);
+        fb.castShadow = true;
+        fb.userData = { stageIdx: 3 };
+        g3.add(fb);
+        clickableMeshes.push(fb);
+      });
+
+      // Station 4: Tan Hoa Council Table & 6 Roles
+      const g4 = createStationBase(4, false);
+      const tableTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.68, 0.68, 0.14, 24),
+        new THREE.MeshStandardMaterial({ color: cDark, roughness: 0.6 })
+      );
+      tableTop.position.y = 0.56;
+      tableTop.castShadow = true;
+      tableTop.userData = { stageIdx: 4 };
+      g4.add(tableTop);
+      clickableMeshes.push(tableTop);
+
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        const roleNode = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 14, 14),
+          new THREE.MeshStandardMaterial({
+            color: i === 0 ? cError : cPrimary,
+            roughness: 0.4
+          })
+        );
+        roleNode.position.set(Math.cos(ang) * 0.92, 0.52, Math.sin(ang) * 0.92);
+        roleNode.castShadow = true;
+        roleNode.userData = { stageIdx: 4 };
+        g4.add(roleNode);
+        clickableMeshes.push(roleNode);
+      }
+
+      // Station 5: Personal Dossier Stack & Seal
+      const g5 = createStationBase(5, false);
+      for (let s = 0; s < 3; s++) {
+        const sheet = new THREE.Mesh(
+          new THREE.BoxGeometry(1.15 - s * 0.12, 0.12, 0.85 - s * 0.08),
+          new THREE.MeshStandardMaterial({ color: s === 2 ? cPrimary : cTopsoil, roughness: 0.55 })
+        );
+        sheet.position.set(0, 0.25 + s * 0.16, 0);
+        sheet.rotation.y = (s - 1) * 0.12;
+        sheet.castShadow = true;
+        sheet.userData = { stageIdx: 5 };
+        g5.add(sheet);
+        clickableMeshes.push(sheet);
+      }
+      const seal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.28, 0),
+        new THREE.MeshStandardMaterial({ color: cTertiary, roughness: 0.3 })
+      );
+      seal.position.set(0, 1.15, 0);
+      seal.userData = { stageIdx: 5, floatBob: true };
+      g5.add(seal);
+
+      // Pointer & Raycaster Interactions
+      const raycaster = new THREE.Raycaster();
+      const pointerVec = new THREE.Vector2();
+
+      canvas.addEventListener(`pointerdown`, function (ev) {
+        isDragging = true;
+        pointerDownPos = { x: ev.clientX, y: ev.clientY };
+        prevPointer = { x: ev.clientX, y: ev.clientY };
+      });
+
+      window.addEventListener(`pointermove`, function (ev) {
+        if (!isDragging) return;
+        const dx = ev.clientX - prevPointer.x;
+        const dy = ev.clientY - prevPointer.y;
+        prevPointer = { x: ev.clientX, y: ev.clientY };
+        orbitTheta -= dx * 0.008;
+        orbitPhi = Math.max(0.35, Math.min(1.38, orbitPhi - dy * 0.006));
+      });
+
+      window.addEventListener(`pointerup`, function (ev) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (pointerDownPos) {
+          const dist = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
+          if (dist < 6 && ev.target === canvas) {
+            const rect = canvas.getBoundingClientRect();
+            pointerVec.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+            pointerVec.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointerVec, threeCamera);
+            const hits = raycaster.intersectObjects(clickableMeshes, false);
+            if (hits.length > 0 && hits[0].object.userData && typeof hits[0].object.userData.stageIdx === `number`) {
+              selectStage(hits[0].object.userData.stageIdx);
+            }
+          }
+        }
+        pointerDownPos = null;
+      });
+
+      canvas.addEventListener(`wheel`, function (ev) {
+        ev.preventDefault();
+        orbitRadius = Math.max(5.5, Math.min(22, orbitRadius + ev.deltaY * 0.01));
+      }, { passive: false });
+
+      // Resize observer
+      function handleResize() {
+        if (!shell || !threeRenderer || !threeCamera) return;
+        const nw = shell.clientWidth || 640;
+        const nh = shell.clientHeight || 440;
+        threeCamera.aspect = nw / nh;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setSize(nw, nh);
+      }
+      window.addEventListener(`resize`, handleResize);
+
+      // Animation loop (single owner)
+      let clockTime = 0;
+      const reduceMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+      function animate3D() {
+        clockTime += 0.016;
+        if (autoRotate && !isDragging && !reduceMotion) {
+          orbitTheta += 0.0022;
+        }
+
+        // Smooth camera lookAt interpolation
+        if (currentLookAt && targetLookAt) {
+          currentLookAt.lerp(targetLookAt, reduceMotion ? 1 : 0.08);
+        }
+
+        const cx = currentLookAt.x + orbitRadius * Math.sin(orbitPhi) * Math.cos(orbitTheta);
+        const cy = currentLookAt.y + orbitRadius * Math.cos(orbitPhi);
+        const cz = currentLookAt.z + orbitRadius * Math.sin(orbitPhi) * Math.sin(orbitTheta);
+        threeCamera.position.set(cx, cy, cz);
+        threeCamera.lookAt(currentLookAt);
+
+        // Animate floating items & active ring pulse
+        stationGroups.forEach((grp, idx) => {
+          const isSel = idx === appState.activeStage;
+          if (grp.userData && grp.userData.ring) {
+            grp.userData.ring.material.opacity = isSel ? 0.92 : 0.18;
+            const sc = isSel && !reduceMotion ? 1 + Math.sin(clockTime * 3) * 0.05 : 1;
+            grp.userData.ring.scale.set(sc, sc, 1);
+          }
+          grp.children.forEach(ch => {
+            if (ch.userData && ch.userData.floatBob && !reduceMotion) {
+              ch.rotation.z += 0.015;
+              ch.rotation.y += 0.012;
+            }
+          });
+        });
+
+        threeRenderer.render(threeScene, threeCamera);
+        animFrameId = requestAnimationFrame(animate3D);
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animate3D();
+    }
+
+    // Hoisted 3D control handlers
+    function focusCameraOnStage(idx) {
+      if (!targetLookAt || !STATION_POSITIONS[idx]) return;
+      isOverview = false;
+      const p = STATION_POSITIONS[idx];
+      targetLookAt.set(p.x, 0.75, p.z);
+      orbitRadius = 6.8;
+      orbitPhi = 0.95;
+    }
+
+    function setCameraOverview() {
+      if (!targetLookAt) return;
+      isOverview = true;
+      targetLookAt.set(1.2, 0.4, 0);
+      orbitRadius = 15.5;
+      orbitPhi = 0.88;
+    }
+
+    function filterPeriod(periodNum) {
+      if (!targetLookAt) return;
+      if (periodNum === 1) {
+        selectStage(1);
+        targetLookAt.set(-3.1, 0.5, -0.8);
+        orbitRadius = 10.5;
+      } else {
+        selectStage(3);
+        targetLookAt.set(6.2, 0.5, 0.7);
+        orbitRadius = 10.5;
+      }
+    }
+
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      const lbl = document.getElementById(`autorotate-label`);
+      if (lbl) lbl.textContent = autoRotate ? `Tự xoay: Bật` : `Tự xoay: Tắt`;
+    }
+
+    // =========================================================================
+    // 4. STAGE INSPECTOR & OVERVIEW TABLE RENDERING
+    // =========================================================================
+    function selectStage(idx) {
+      if (idx < 0 || idx >= LESSON_STAGES.length) return;
+      appState.activeStage = idx;
+      renderStageInspector();
+      focusCameraOnStage(idx);
+      persistState();
+    }
+
+    function stepStage(delta) {
+      const next = (appState.activeStage + delta + LESSON_STAGES.length) % LESSON_STAGES.length;
+      selectStage(next);
+    }
+
+    function renderStageInspector() {
+      const st = LESSON_STAGES[appState.activeStage];
+      if (!st) return;
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setTxt(`hud-stage-pill`, `Trạm ${st.id + 1}/6 · ${st.shortLabel}`);
+      setTxt(`ins-period`, st.period);
+      setTxt(`ins-yccd`, st.yccd);
+      setTxt(`ins-title`, st.title);
+      setTxt(`ins-goal`, st.goal);
+      setTxt(`ins-content`, st.content);
+      setTxt(`ins-product`, st.product);
+      setTxt(`ins-takeaway`, st.takeaway);
+      setTxt(`ins-counter`, `${st.id + 1} / 6`);
+
+      const safetyEl = document.getElementById(`ins-safety`);
+      if (safetyEl) {
+        safetyEl.innerHTML = `<strong>Điểm kiểm soát AI &amp; An toàn dữ liệu:</strong> ${st.safety}`;
+      }
+
+      const stepsEl = document.getElementById(`ins-steps`);
+      if (stepsEl) {
+        stepsEl.innerHTML = st.steps.map(item => `
+          <div class="step-4-item">
+            <span class="step-4-title">${item.b}</span>
+            <span style="font-size: 0.92rem;">${item.d}</span>
+          </div>
+        `).join(``);
+      }
+
+      // Update Almanac strip & stage pill buttons
+      document.querySelectorAll(`#almanac-strip .season-cell`).forEach(btn => {
+        const sIdx = Number(btn.dataset.stage);
+        btn.classList.remove(`is-peak`, `is-prep`);
+        if (sIdx === st.id) btn.classList.add(`is-peak`);
+        else if (sIdx < st.id) btn.classList.add(`is-prep`);
+      });
+
+      document.querySelectorAll(`#stage-pills-bar .seg-btn`).forEach(btn => {
+        const sIdx = Number(btn.dataset.stage);
+        btn.classList.toggle(`is-active`, sIdx === st.id);
+      });
+
+      // Update overview table rows
+      const tbody = document.getElementById(`overview-tbody`);
+      if (tbody) {
+        tbody.innerHTML = LESSON_STAGES.map(row => `
+          <tr class="${row.id === st.id ? `is-row-active` : ``}" onclick="selectStage(${row.id})" style="cursor: pointer;">
+            <td><strong>${row.title}</strong></td>
+            <td><span class="mono-label">${row.yccd}</span></td>
+            <td>${row.goal}</td>
+            <td>${row.product}</td>
+            <td><span class="mono-label">${row.period}</span></td>
+          </tr>
+        `).join(``);
+      }
+    }
+
+    // =========================================================================
+    // 5. CORE KNOWLEDGE & DATA VISUALIZATIONS (CHART.JS)
+    // =========================================================================
+    let ieaChartInstance = null;
+    let tanHoaChartInstance = null;
+
+    function toggleBenefitCompare(mode) {
+      appState.benefitTab = mode;
+      const bShort = document.getElementById(`cmp-btn-short`);
+      const bLong = document.getElementById(`cmp-btn-long`);
+      const panel = document.getElementById(`cmp-panel`);
+      if (bShort) bShort.classList.toggle(`is-active`, mode === `short`);
+      if (bLong) bLong.classList.toggle(`is-active`, mode === `long`);
+      if (panel) {
+        if (mode === `short`) {
+          panel.innerHTML = `
+            <span class="mono-label" style="color: var(--tertiary);">TIỆN LỢI TRƯỚC MẮT</span>
+            <p><strong>Đặc điểm:</strong> Nhanh, vui hoặc giải quyết một thao tác đơn lẻ cho một cá nhân ngay lúc đó (ví dụ: biến ảnh thành video hoạt hình 10 giây đăng mạng xã hội).</p>
+            <p><strong>Giới hạn:</strong> Dễ ngừng dùng khi hết trào lưu, không tạo giá trị xã hội bền bỉ và có thể tiêu tốn điện năng lớn ở trung tâm dữ liệu.</p>
+          `;
+        } else {
+          panel.innerHTML = `
+            <span class="mono-label" style="color: var(--primary);">LỢI ÍCH XÃ HỘI LÂU DÀI</span>
+            <p><strong>Đặc điểm:</strong> Giải quyết vấn đề cộng đồng (nông nghiệp, y tế, môi trường…), nhiều nhóm người cùng được lợi xuyên suốt nhiều năm (ví dụ: nhận diện sâu hại lúa tại An Giang).</p>
+            <p><strong>Điều kiện đi kèm:</strong> Phải giữ quyền quyết định của con người, có dữ liệu cập nhật, người vận hành và kinh phí duy trì.</p>
+          `;
+        }
+      }
+      persistState();
+    }
+
+    function renderIeaGuessingGame() {
+      const wrap = document.getElementById(`iea-guess-list`);
+      if (!wrap) return;
+      wrap.innerHTML = IEA_QUESTIONS.map(item => {
+        const picked = appState.ieaGuesses[item.id];
+        return `
+          <div class="guess-item">
+            <p style="font-weight: 700; font-size: 0.95rem;">${item.q}</p>
+            <div class="guess-options">
+              ${item.opts.map(opt => {
+                let cls = `guess-opt`;
+                if (picked) {
+                  if (opt.k === item.ans) cls += ` is-correct`;
+                  else if (opt.k === picked && picked !== item.ans) cls += ` is-wrong`;
+                }
+                return `<button type="button" class="${cls}" onclick="pickIeaGuess('${item.id}', '${opt.k}')">${opt.t}</button>`;
+              }).join(``)}
+            </div>
+            ${picked ? `<div class="feedback-inline">${item.explain}</div>` : ``}
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function pickIeaGuess(qId, optKey) {
+      appState.ieaGuesses[qId] = optKey;
+      renderIeaGuessingGame();
+      persistState();
+    }
+
+    function renderIeaChart() {
+      const ctx = document.getElementById(`iea-chart`);
+      if (!ctx || typeof Chart === `undefined`) return;
+
+      const cPrimary = getCssToken(`--data-1`, `#366948`);
+      const cOchre = getCssToken(`--data-2`, `#8f5822`);
+      const cClay = getCssToken(`--data-3`, `#a85438`);
+      const cInk = getCssToken(`--on-surface`, `#2a302b`);
+      const cGrid = getCssToken(`--outline-variant`, `#cbc5b8`);
+
+      if (ieaChartInstance) ieaChartInstance.destroy();
+      ieaChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: [`Trung tâm dữ liệu (2025)`, `Trung tâm dữ liệu (2030)`, `Riêng TT dữ liệu AI (tốc độ tăng)`],
+          datasets: [{
+            label: `Quy mô tương đối / TWh`,
+            data: [485, 950, 300],
+            backgroundColor: [cPrimary, cOchre, cClay],
+            borderRadius: 6,
+            maxBarThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  if (context.dataIndex === 0) return `Ước tính IEA 2026: ~485 TWh`;
+                  if (context.dataIndex === 1) return `Dự báo IEA 2026: ~950 TWh (~3% điện thế giới)`;
+                  return `Dự báo riêng TT dữ liệu AI tăng gấp 3 lần (2025 → 2030)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: cGrid },
+              ticks: {
+                color: cInk,
+                callback: function (v) { return v === 300 ? `3× (AI)` : v + ` TWh`; }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: cInk }
+            }
+          }
+        }
+      });
+    }
+
+    function setTanHoaMode(mode) {
+      appState.tanHoaMode = mode;
+      const bPct = document.getElementById(`th-mode-pct`);
+      const bCnt = document.getElementById(`th-mode-count`);
+      if (bPct) bPct.classList.toggle(`is-active`, mode === `pct`);
+      if (bCnt) bCnt.classList.toggle(`is-active`, mode === `count`);
+      renderTanHoaChart();
+      persistState();
+    }
+
+    function renderTanHoaChart() {
+      const ctx = document.getElementById(`tanhoa-chart`);
+      if (!ctx || typeof Chart === `undefined`) return;
+
+      const cPrimary = getCssToken(`--data-1`, `#366948`);
+      const cOchre = getCssToken(`--data-2`, `#8f5822`);
+      const cInk = getCssToken(`--on-surface`, `#2a302b`);
+      const cGrid = getCssToken(`--outline-variant`, `#cbc5b8`);
+
+      const isPct = appState.tanHoaMode === `pct`;
+      const labels = [`Dưới 45 tuổi (80 hộ)`, `Từ 45 tuổi trở lên (120 hộ)`, `Chung toàn xã (200 hộ)`];
+      const smartphoneData = isPct ? [90, 45, 63] : [72, 54, 126];
+      const usedData = isPct ? [60, 15, 33] : [48, 18, 66];
+
+      if (tanHoaChartInstance) tanHoaChartInstance.destroy();
+      tanHoaChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: isPct ? `Có điện thoại thông minh (%)` : `Hộ có điện thoại thông minh`,
+              data: smartphoneData,
+              backgroundColor: cOchre,
+              borderRadius: 6
+            },
+            {
+              label: isPct ? `Đã dùng ít nhất 1 lần (%)` : `Hộ đã dùng ít nhất 1 lần`,
+              data: usedData,
+              backgroundColor: cPrimary,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              labels: { color: cInk }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: isPct ? 100 : 140,
+              grid: { color: cGrid },
+              ticks: {
+                color: cInk,
+                callback: function (v) { return isPct ? v + `%` : v + ` hộ`; }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: cInk }
+            }
+          }
+        }
+      });
+    }
+
+    function selectCouncil(choice) {
+      appState.councilDecision = choice;
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById(`council-btn-${n}`);
+        if (b) b.classList.toggle(`is-active`, n === choice);
+      });
+      const panel = document.getElementById(`council-panel`);
+      const data = COUNCIL_OUTCOMES[choice];
+      if (panel && data) {
+        panel.innerHTML = `
+          <div><span class="tag-pill ${data.colorClass}">${data.badge}</span></div>
+          <p style="font-weight: 700; margin-top: 4px;">${data.summary}</p>
+          <p style="font-size: 0.92rem;"><strong>Căn cứ bền vững:</strong> ${data.benvung}</p>
+          <p style="font-size: 0.92rem;"><strong>Căn cứ công bằng:</strong> ${data.congvang}</p>
+          <p style="font-size: 0.9rem; color: var(--tertiary);"><strong>Lưu ý phản biện:</strong> ${data.condition}</p>
+        `;
+      }
+      persistState();
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE 20-QUESTION QUIZ
+    // =========================================================================
+    function setQuizMode(mode) {
+      appState.quizMode = mode;
+      const mStudy = document.getElementById(`mode-study`);
+      const mExam = document.getElementById(`mode-exam`);
+      if (mStudy) mStudy.classList.toggle(`is-active`, mode === `study`);
+      if (mExam) mExam.classList.toggle(`is-active`, mode === `exam`);
+
+      const lbl = document.getElementById(`stat-mode-label`);
+      if (lbl) lbl.textContent = mode === `study` ? `Học & Chấm ngay` : `Thi thử (Nộp cuối)`;
+
+      renderQuiz();
+      persistState();
+    }
+
+    function setQuizFilter(filterVal) {
+      appState.quizFilter = filterVal;
+      document.querySelectorAll(`[data-filter]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filter === filterVal);
+      });
+      renderQuiz();
+      persistState();
+    }
+
+    function selectQuizAnswer(qId, optIdx) {
+      if (appState.quizSubmitted && appState.quizMode === `exam`) return;
+      appState.quizAnswers[qId] = optIdx;
+      const msg = document.getElementById(`quiz-inline-msg`);
+      if (msg) msg.textContent = ``;
+      renderQuiz();
+      persistState();
+    }
+
+    function submitQuiz() {
+      const totalAnswered = Object.keys(appState.quizAnswers).length;
+      const msg = document.getElementById(`quiz-inline-msg`);
+      if (totalAnswered < QUIZ_QUESTIONS.length) {
+        if (msg) {
+          msg.textContent = `Bạn đã trả lời ${totalAnswered}/20 câu. Đã chấm điểm các câu đã làm; hãy hoàn thành nốt các câu còn lại để đạt điểm tối đa.`;
+        }
+      } else if (msg) {
+        msg.textContent = `Đã hoàn thành toàn bộ 20/20 câu hỏi!`;
+      }
+      appState.quizSubmitted = true;
+      renderQuiz();
+      persistState();
+
+      const banner = document.getElementById(`quiz-summary-banner`);
+      if (banner) {
+        banner.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-circle" aria-hidden="true"></i><span>Nhấn lần nữa để xóa bài</span>`;
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="refresh-ccw" aria-hidden="true"></i><span>Làm lại</span>`;
+      }
+      appState.quizAnswers = {};
+      appState.quizSubmitted = false;
+      const msg = document.getElementById(`quiz-inline-msg`);
+      if (msg) msg.textContent = `Đã đặt lại toàn bộ 20 câu hỏi.`;
+      renderQuiz();
+      persistState();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      const answers = appState.quizAnswers || {};
+      const answeredCount = Object.keys(answers).length;
+      let correctCount = 0;
+
+      QUIZ_QUESTIONS.forEach(q => {
+        if (answers[q.id] === q.answer) correctCount++;
+      });
+
+      const showResultsGlobal = appState.quizSubmitted || appState.quizMode === `study`;
+      const statAns = document.getElementById(`stat-answered`);
+      const statCor = document.getElementById(`stat-correct`);
+      const statScr = document.getElementById(`stat-score`);
+
+      if (statAns) statAns.textContent = `${answeredCount} / 20`;
+      if (appState.quizSubmitted || (appState.quizMode === `study` && answeredCount > 0)) {
+        if (statCor) statCor.textContent = `${correctCount} / 20`;
+        const score10 = ((correctCount / QUIZ_QUESTIONS.length) * 10).toFixed(1).replace(`.`, `,`);
+        if (statScr) statScr.textContent = `${score10}`;
+      } else {
+        if (statCor) statCor.textContent = `-- / 20`;
+        if (statScr) statScr.textContent = `--`;
+      }
+
+      // Summary banner
+      const banner = document.getElementById(`quiz-summary-banner`);
+      if (banner) {
+        if (appState.quizSubmitted) {
+          const score10 = ((correctCount / QUIZ_QUESTIONS.length) * 10).toFixed(1).replace(`.`, `,`);
+          let rankMsg = `Cần ôn tập lại phần số liệu IEA, Tân Hòa và điều kiện kéo dài lợi ích.`;
+          if (correctCount >= 18) rankMsg = `Xuất sắc! Bạn nắm vững YCCĐ 11.A2.1, 11.A2.2 và các nguyên tắc an toàn dữ liệu.`;
+          else if (correctCount >= 14) rankMsg = `Tốt! Bạn đã hiểu phần lớn trọng tâm bài học; hãy xem lại giải thích ở các câu chưa đúng.`;
+          else if (correctCount >= 10) rankMsg = `Đạt yêu cầu cơ bản. Hãy chú ý phân biệt số liệu giả lập với số liệu có nguồn.`;
+
+          banner.hidden = false;
+          banner.innerHTML = `
+            <span class="mono-label" style="font-weight: 700;">KẾT QUẢ BÀI LÀM · 20 CÂU TRẮC NGHIỆM</span>
+            <h3 style="margin: 0;">Đúng ${correctCount}/20 câu — Điểm: ${score10} / 10</h3>
+            <p>${rankMsg}</p>
+          `;
+        } else {
+          banner.hidden = true;
+        }
+      }
+
+      // Filter questions
+      const filtered = QUIZ_QUESTIONS.filter(q => {
+        if (appState.quizFilter === `mcq`) return q.type === `mcq`;
+        if (appState.quizFilter === `tf`) return q.type === `tf`;
+        if (appState.quizFilter === `wrong`) {
+          const picked = answers[q.id];
+          return typeof picked === `number` && picked !== q.answer;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center;">
+            <p style="margin: 0 auto; font-weight: 600;">Không có câu hỏi nào trong bộ lọc này.</p>
+            <div style="margin-top: var(--space-md);">
+              <button type="button" class="btn-secondary" onclick="setQuizFilter('all')">Xem lại tất cả 20 câu</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const letters = [`A`, `B`, `C`, `D`];
+      container.innerHTML = filtered.map(q => {
+        const picked = answers[q.id];
+        const hasPicked = typeof picked === `number`;
+        const reveal = appState.quizSubmitted || (appState.quizMode === `study` && hasPicked);
+        const isCorrect = hasPicked && picked === q.answer;
+
+        const optsHtml = q.options.map((optText, idx) => {
+          let cls = `q-opt-btn`;
+          if (reveal) {
+            if (idx === q.answer) cls += ` is-correct-ans`;
+            else if (hasPicked && idx === picked && picked !== q.answer) cls += ` is-wrong-ans`;
+          } else if (hasPicked && idx === picked) {
+            cls += ` is-selected`;
+          }
+          const keyBadge = q.type === `tf` ? (idx === 0 ? `Đ` : `S`) : letters[idx];
+          const disabledAttr = (appState.quizSubmitted && appState.quizMode === `exam`) ? `disabled` : ``;
+          return `
+            <button type="button" class="${cls}" ${disabledAttr} onclick="selectQuizAnswer(${q.id}, ${idx})">
+              <span class="q-opt-key">${keyBadge}</span>
+              <span>${optText}</span>
+            </button>
+          `;
+        }).join(``);
+
+        let explainHtml = ``;
+        if (reveal) {
+          const statusTitle = !hasPicked
+            ? `Chưa chọn đáp án`
+            : (isCorrect ? `Chính xác` : `Chưa chính xác`);
+          const explainCls = !hasPicked ? `q-explain` : (isCorrect ? `q-explain is-ok` : `q-explain is-err`);
+          explainHtml = `
+            <div class="${explainCls}">
+              <strong>${statusTitle}:</strong>
+              <span>${q.explain}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="q-card" id="question-card-${q.id}">
+            <div class="q-head">
+              <span class="tag-pill ${q.type === `tf` ? `is-leaf` : `is-ochre`}">Câu ${q.id} · ${q.type === `tf` ? `Đúng / Sai` : `4 lựa chọn`}</span>
+              <span class="mono-label">${q.tag}</span>
+            </div>
+            <div class="q-title">${q.question}</div>
+            <div class="q-options ${q.type === `tf` ? `is-tf` : ``}">
+              ${optsHtml}
+            </div>
+            ${explainHtml}
+          </article>
+        `;
+      }).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+          }
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+
+      renderStageInspector();
+      toggleBenefitCompare(appState.benefitTab || `short`);
+      renderIeaGuessingGame();
+      renderIeaChart();
+      setTanHoaMode(appState.tanHoaMode || `pct`);
+      selectCouncil(appState.councilDecision || 2);
+      setQuizMode(appState.quizMode || `study`);
+      setQuizFilter(appState.quizFilter || `all`);
+      renderQuiz();
+      initThreeScene();
+
+      if (typeof appState.activeStage === `number`) {
+        focusCameraOnStage(appState.activeStage);
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
